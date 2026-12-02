@@ -2,7 +2,7 @@
 body {
     background-color: #53413D;
     color: #F9F2DA;
-    font-family: "Geologica", Arial, sans-serif;
+    font-family: 'Playfair Display', Georgia, serif;
     font-size: 16px;
     margin: 0;
 }
@@ -91,7 +91,7 @@ a:hover {
     color: #53413D;
     border: 2px solid #EBB83F;
     border-radius: 999px;
-    font-family: "Geologica", Arial, sans-serif;
+    font-family: 'Playfair Display', Georgia, serif;
     font-size: 16px;
     text-decoration: none;
     cursor: pointer;
@@ -132,7 +132,7 @@ a:hover {
     color: #F9F2DA;
     border: 2px solid #C74D1E;
     border-radius: 999px;
-    font-family: "Geologica", Arial, sans-serif;
+    font-family: 'Playfair Display', Georgia, serif;
     font-size: 16px;
 }
 
