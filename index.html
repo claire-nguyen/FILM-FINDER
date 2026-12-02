@@ -7,7 +7,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://api.allorigins.win">
+    <link rel="preconnect" href="https://api.open-meteo.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
     <script src="filmfinder.js" defer></script>
@@ -16,52 +18,59 @@
 <body>
     <header class="site-header">
         <div class="container header-row">
-            <a class="logo" href="index.html">Film Finder</a>
+        <a class="logo" href="index.html">
+            <img class="logo-image logo-for-light" src="logo-brown.png" alt="FilmFinder">
+            <img class="logo-image logo-for-dark" src="logo-cream.png" alt="Film Finder">
+        </a>
             <nav class="header-nav">
-                <a href="https://findmyfilmlab.com/" target="_blank" rel="noopener">Find a Lab</a>
-                <button id="theme-button" class="btn btn-outline" type="button">Light mode</button>
+                <a href="https://findmyfilmlab.com/" target="_blank" rel="noopener">Find your lab</a>
+                <button id="theme-button" class="button button-outline button-small" type="button">Light mode</button>
             </nav>
         </div>
     </header>
     <div class="filmstrip" aria-hidden="true"></div>
 
-    <main class="container">
-        <section class="hero">
-            <h1>Find your film.</h1>
-            <p class="subtitle">Search by film name, manufacturer, or the DX code printed on the canister.</p>
+    <main>
+        <div id="loader-slot"></div>
+        <section class="split">
+            <div class="split-left">
+                <h1>FIND YOUR FILM</h1>
+                <p class="subtitle">Search by film name, manufacturer, or DX code printed on the canister.</p>
+
+                <h2>SEARCH</h2>
+                <form id="search-form" class="search-column">
+                    <select id="search-type" class="field" aria-label="Search by">
+                        <option value="name">Film name</option>
+                        <option value="manufacturer">Manufacturer</option>
+                        <option value="dx">DX code</option>
+                    </select>
+
+                    <input id="search-input" class="field" type="text" placeholder="e.g. Kodak Portra 400" aria-label="Search text" required>
+
+                    <button class="button button-small" type="submit">Search</button>
+                </form>
+                <p><i class="hint" DX code: the 6-digit number next to the barcode (e.g. 013994), the 4-digit extract (e.g. 1399), or a DX number like 87-7.></i></p>
+            </div>
+
+            <div class="split-right">
+                <h1>DAILY MYSTERY ROLL</h1>
+                <p> Tired of basic film rolls? Random one for today!</p>
+                <div id="weather-box" class="weather-box"></div>
+                <p id="weather-tip" class="weather-tip"></p>
+                <button id="random-button" class="button" type="button">Roll the canister!</button>
+            </div>
         </section>
 
-        <section class="panel">
-            <h2>Search</h2>
-            <form id="search-form" class="search-row">
-                <select id="search-type" class="field" aria-label="Search by">
-                    <option value="name">Film name</option>
-                    <option value="manufacturer">Manufacturer</option>
-                    <option value="dx">DX code</option>
-                </select>
-
-                <input id="search-input" class="field" type="text" placeholder="e.g. Kodak Portra 400" aria-label="Search text" required>
-                <datalist id="brand-list"></datalist>
-
-                <button class="btn btn-small" type="submit">Search</button>
-            </form>
-            <p class="hint"> <i>The DX code is the 6-digit number next to the barcode on the canister, e.g. 013994.</i></p>
-        </section>
-
-        <section class="panel">
-            <h2>Today's pick</h2>
-            <p id="weather-text">Open the Mystery Box of Film to try out today!</p>
-            <button id="random-btn" class="btn" type="button">Roll the canister!</button>
-        </section>
-
-        <p id="message" role="status"></p>
-        <section id="results" class="card-grid"></section>
+        <div class="container">
+            <p id="message" role="status"></p>
+        </div>
     </main>
 
     <footer class="container site-footer">
         <p>
-            Film data: <a href="https://www.filmrescue.com/film-database/" target="_blank" rel="noopener">Film Rescue Photographic Film Index</a>.
-            Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.
+            Film data: <a href="https://thebigfilmdatabase.merinorus.com/" target="_blank" rel="noopener">The Big Film Database</a> (CC BY-SA 4.0).
+            Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> and
+            <a href="https://openweathermap.org/" target="_blank" rel="noopener">OpenWeather</a> icons.
         </p>
     </footer>
 </body>

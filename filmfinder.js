@@ -1,54 +1,32 @@
-// ---------- 1. DATA SOURCE SETTINGS ----------
-const FILM_PAGE = "https://www.filmrescue.com/film-database/film-types/";
+// 1. SETTINGS
+const API_BASE = "https://thebigfilmdatabase.merinorus.com";
 
-// Film Rescue is a normal website, not an API, so a browser on another website
-// is usually blocked (CORS). We try a direct request first, then public proxies.
 const PROXIES = [
     "",
     "https://api.allorigins.win/raw?url=",
     "https://api.codetabs.com/v1/proxy?quest="
 ];
 
-// Brands listed on the Film Rescue index page
-const BRANDS = [
-    "1 Hour Photo", "3-Rings", "3M", "ADOX", "AGFA", "AGFA PHOTO", "Albinar", "America's Choice", "American Mercantile",
-    "Anfang", "Ansco", "Ansco GAF", "Arbor", "Argenti", "Arista", "Asa", "Astral", "Astrum", "Atomic-X", "Azomureș",
-    "Barbie", "Bargain Harolds", "Baycrest", "BCG", "Bergger", "Beua", "Black's", "Bluefire", "Bonusprint", "Boots",
-    "BOOTS", "Border Free", "Brooks", "Cachet", "Camera Club of America", "Can Power", "Cappelli-Ferrania",
-    "Carrete Foto Color", "CatLABS", "Certified", "Cinecolor", "Cinestill", "Cinestyle", "Clarkcolor", "Co-op",
-    "Colorama xr Disc Film", "Colour Care", "CVS", "Dan-Di", "Dekopan", "Direct Film", "Dixon's", "Doublefilm", "Dover",
-    "Ducati", "Dufay", "Dynachrome", "Dynapan", "Eastman", "Econo", "Efke", "ERA", "Eterna", "expert", "Family Dollar",
-    "Famous Brand", "Ferrani", "Ferrania", "Fiji", "Film from Italy", "Film Washi", "FNAC", "Focal", "Foma", "Forte",
-    "Foto Fair", "Foto King", "Foto Source", "Fotocenter", "FOTOIMPEX", "Fotolabo Club", "Fotomat", "FOTON", "Fotron",
-    "Fox Photo", "Fred's", "FUDA", "Fuji", "GAF", "Gaytime", "Gevaert", "Gigabit", "Gold Circle", "Grants", "Gratispool",
-    "Guardian", "H&W", "Hillvale", "Hinomoto", "Holga", "HomeBest", "ificolor", "ILFOcolor", "Ilford", "Image",
-    "Image Link", "Images", "ImageTech", "Imago", "Imation", "International", "Iszatt", "Japan (?)", "Japan Camera",
-    "Japan Camera Hunter", "JEROME", "Jessop", "Kamero", "Kentmere", "Kid Camera", "Kiku", "Kim Labs", "King Size",
-    "King Size Film", "Kirkland", "Kits", "Kmart", "KMart", "Kmart Focal", "Kodak", "KODAK", "KodaK", "Kolor 92",
-    "Koncolor", "Konica", "KONO!", "Kosmo", "Kryptar", "Kwik Foto", "Lamagraphy", "Legacy", "Life", "Lifecolor",
-    "Limocolor", "Lloyd's", "Lofoto", "Lomography", "Long's", "Lucky", "Lucky Color", "Lumiere", "Maco", "Macophot",
-    "Made in Belgium", "Made in Belgum", "Made in England", "Made in EU", "Made in France", "Made in Germany",
-    "Made in Italy", "Made in Japan", "Made in USA", "Made in West Germany", "Mail-a-Film", "Master Choice", "MC",
-    "Micro 16", "Minicord", "Minolta", "Minolts", "Minori", "Minox", "Mitsubishi", "Moto Photo", "MSI", "Mycro Film",
-    "Mystic Color", "Negra", "No Name", "No name", "OINice", "Oriental", "ORWO", "Osco", "Owax", "P.C.", "Panchro",
-    "Panchromatic", "Pathmark", "Peoples", "Perry", "Perutz", "PHAR-MOR", "Photoworks", "Pictoriographica",
-    "Picture Par", "Plenachrome", "Polaroid", "Polypan", "Porst", "Porta", "Prinz", "Pro Max", "Quality", "Rapid Film",
-    "Rave", "Regency", "Replace-a-Film", "Rera", "Retropan", "Revolog", "Revue", "RGB", "Rite Aid", "Ritz", "Rollei",
-    "Safeway", "Sainsbury's", "Sakura", "Santa", "Schleussner", "Scot Foto", "Sears", "Seattle Film Works", "Selo",
-    "Shanghai", "Sharp", "Shell", "Signature", "Silberra", "Snap Shops", "Snappy's 110", "Solaris", "Sooter's",
-    "Spectra", "SPUR", "SS", "Street Candy", "Super 16", "Super G", "Super Lumichrome", "Supersnaps", "SuperX",
-    "Supretone", "Svema", "Tacma", "Target (3M)", "Tasma", "Technicolor", "Telecolor", "Tesco", "Thrifty", "Topcrest",
-    "Towers Bonimart", "Traid", "TriFCA", "Triple Print", "True Color", "True Print", "Tudor", "Tynar", "Type-D",
-    "Ultra-Color", "Ultrachrome", "Ultracolor", "Ultrafine", "Ultrapan", "Underwood", "Universal", "Univex", "Unknown",
-    "Valca", "Viking", "Walgreens", "Warszawskie Zaklady Fototechniczne (WZF)", "Western Family", "Western Photo",
-    "Whittaker", "Woolco", "Woolco/Woolcrest", "Woolco/Woolworths", "Yodica", "York", "Zellers"
-];
+// LOADING TIME
+const LOAD_LIMIT_MS = 4500;
 
-// Brands searched when the user does not type a brand (kept short so it loads fast)
-const POPULAR_BRANDS = ["Kodak", "Fuji", "Ilford", "Cinestill", "Lomography", "Rollei", "Kentmere", "Foma"];
+const LOCAL_IMAGE_FOLDER = "images/";
+const LOCAL_IMAGE_EXTENSIONS = [".jpg"];
+// ===========================================================================
+
+// ===== ADD YOUR GOOGLE KEYS HERE (for sample photos from Google) ===========
+// Without keys the sample photos come from Wikimedia Commons instead.
+// How to get them: programmablesearchengine.google.com -> create a search engine
+// ("Search the entire web", turn ON image search) -> copy its ID into GOOGLE_CX.
+// console.cloud.google.com -> enable "Custom Search API" -> create an API key.
+const GOOGLE_API_KEY = "https://thebigfilmdatabase.merinorus.com";
+const GOOGLE_CX = "";
+// ===========================================================================
+
+const ISO_VALUES = [25, 50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1600, 3200];
 
 
-// ---------- 2. LIGHT / DARK MODE TOGGLE (both pages) ----------
+// 2. LIGHT / DARK MODE TOGGLE (both pages)
 const themeButton = document.getElementById("theme-button");
 
 function applyTheme(theme) {
@@ -71,288 +49,295 @@ themeButton.addEventListener("click", () => {
 applyTheme(localStorage.getItem("theme") || "dark");
 
 
-// ---------- 3. HELPER FUNCTIONS (both pages) ----------
+// 3. HELPER FUNCTIONS 
+function goTo(url) {
+    window.location.href = url;
+}
 
-// Request JSON from an API (used for weather and sample photos)
+async function fetchWithTimeout(url, milliseconds) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), milliseconds);
+    try {
+        return await fetch(url, { signal: controller.signal });
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 async function fetchJson(url) {
-    const response = await fetch(url);
+    const response = await fetchWithTimeout(url, 3000);
     if (!response.ok) {
         throw new Error(`Request failed with status ${response.status}`);
     }
     return await response.json();
 }
 
-// Request a web page as text. Try direct first, then each proxy.
-async function fetchText(url) {
-    let lastError = new Error("no attempt");
-    for (const proxy of PROXIES) {
+// Request JSON from the film database.
+async function fetchApi(path, useCache, deadline) {
+    const cacheName = `api:${path}`;
+    if (useCache) {
+        const cached = sessionStorage.getItem(cacheName);
+        if (cached !== null) {
+            return JSON.parse(cached);
+        }
+    }
+
+    const stopAt = deadline || Date.now() + LOAD_LIMIT_MS;
+    const url = API_BASE + path;
+    const firstRoute = Number(sessionStorage.getItem("bestRoute") || 0);
+    let lastError = new Error("no time left");
+
+    // Try the route that worked last first, then the others
+    for (let i = 0; i < PROXIES.length; i++) {
+        const routeNumber = (firstRoute + i) % PROXIES.length;
+        const proxy = PROXIES[routeNumber];
+        const timeLeft = stopAt - Date.now();
+        if (timeLeft < 500) {
+            break;
+        }
+
         const fullUrl = proxy === "" ? url : proxy + encodeURIComponent(url);
         try {
-            const response = await fetch(fullUrl);
+            const response = await fetchWithTimeout(fullUrl, Math.min(2500, timeLeft));
+            if (response.status === 429) {
+                throw new Error("too many requests, please wait 30 seconds");
+            }
             if (!response.ok) {
                 throw new Error(`status ${response.status}`);
             }
-            const text = await response.text();
-            if (!text.includes("<table")) {
-                throw new Error("no table in the response");
+            const data = await response.json();
+            if (data.data === undefined) {
+                throw new Error("unexpected answer");
             }
-            return text;
+
+            sessionStorage.setItem("bestRoute", String(routeNumber));
+            if (useCache) {
+                try {
+                    sessionStorage.setItem(cacheName, JSON.stringify(data));
+                } catch (error) {
+                }
+            }
+            return data;
         } catch (error) {
-            lastError = error;   // try the next proxy
+            lastError = error;
         }
     }
-    throw new Error(`could not load the film database (${lastError.message})`);
+    throw new Error(`the film database did not answer in time (${lastError.message})`);
 }
 
-// "Black's" -> "Blacks" : the format Film Rescue uses in its table_filter links
-function toKey(brand) {
-    return brand.replace(/[^A-Za-z0-9]/g, "");
-}
+// Loading animation: a film strip rolls out of a canister from left to right.
+// startLoader() shows it and returns a function that finishes and removes it.
+function startLoader(container) {
+    const loader = document.createElement("div");
+    loader.classList.add("loader");
 
-// Turn one table row (array of cell texts) into a film object.
-// The Film Rescue columns are not always in the same place, so we look for patterns.
-function parseRow(cells) {
-    const get = (index) => (cells[index] !== undefined ? cells[index] : "");
+    const row = document.createElement("div");
+    row.classList.add("loader-row");
 
-    // ISO / ASA
-    let iso = get(2);
-    if (/^\d/.test(iso)) {
-        iso = `ISO ${iso}`;
+    const canister = document.createElement("div");
+    canister.classList.add("canister");
+    canister.textContent = "LOADING...";
+
+    const track = document.createElement("div");
+    track.classList.add("strip-track");
+    const stripWindow = document.createElement("div");
+    stripWindow.classList.add("strip-window");
+    const strip = document.createElement("div");
+    strip.classList.add("strip");
+    for (let i = 0; i < 60; i++) {
+        const frame = document.createElement("div");
+        frame.classList.add("frame");
+        strip.appendChild(frame);
     }
 
-    // Colour type is in column 4 or 5
-    const colour = [get(4), get(5)].find((c) => /colou?r|black|b&w|slide|reversal|infrared/i.test(c)) || "";
+    stripWindow.appendChild(strip);
+    track.appendChild(stripWindow);
+    row.append(canister, track);
 
-    // DX code (column 4, only if it contains digits)
-    const dx = /\d/.test(get(4)) && !/colou?r|b&w/i.test(get(4)) ? get(4) : "";
+    const text = document.createElement("p");
+    text.classList.add("loader-text");
+    text.textContent = "Your film is loading...";
 
-    // Dates are in columns 6-8
-    const date = [get(6), get(7), get(8)].find((c) => /\d{4}/.test(c) && c.length <= 30) || "";
+    loader.append(row, text);
+    container.appendChild(loader);
 
-    // Country is in columns 6-9
-    const country = [get(6), get(7), get(8), get(9)].find((c) => /^[A-Za-z .]{2,25}$/.test(c) && c !== "") || "";
+    // The loading bar grows toward 90% while we wait, then jumps to 100% when finished
+    let progress = 0;
+    const timer = setInterval(() => {
+        progress = progress + (90 - progress) * 0.12;
+        stripWindow.style.width = `${progress}%`;
+    }, 150);
 
-    // Lab process such as C-41, E-6, ECN-2
-    const processMatch = cells.slice(4).join(" | ").match(/\b(C-?41|E-?6|ECN-?2|E-?4|E-?3|E-?2|E-?1|C-?22|K-?14)\b/i);
-    const process = processMatch ? processMatch[1].toUpperCase().replace(/^([A-Z]+)-?(\d+)$/, "$1-$2") : "";
-
-    // First web link in the row = manufacturer data sheet
-    const dataSheet = cells.slice(10).find((c) => c.startsWith("http")) || "";
-
-    // Longer text cells are notes
-    const notes = cells.slice(8).filter((c) => c.length > 12 && !c.startsWith("http")).join(" ");
-
-    return {
-        id: `${cells[0]}|${cells[1]}`,
-        brand: cells[0],
-        name: cells[1],
-        iso: iso,
-        formats: get(3),
-        colour: colour,
-        dx: dx,
-        country: country,
-        date: date,
-        process: process,
-        notes: notes,
-        dataSheet: dataSheet
+    return () => {
+        clearInterval(timer);
+        stripWindow.style.width = "100%";
+        setTimeout(() => loader.remove(), 350);
     };
 }
 
-// The table repeats some films. Merge rows with the same brand + name.
-function mergeDuplicates(films) {
-    const merged = new Map();
-    for (const film of films) {
-        const key = `${film.brand}|${film.name}`.toLowerCase();
-        if (!merged.has(key)) {
-            merged.set(key, film);
-        } else {
-            const existing = merged.get(key);
-            for (const field of Object.keys(film)) {
-                if (existing[field] === "" && film[field] !== "") {
-                    existing[field] = film[field];
-                }
-            }
-        }
-    }
-    return Array.from(merged.values());
+// Turn one film from the API into a simple object we control
+function normalizeFilm(raw) {
+    return {
+        id: raw.url_name,
+        name: raw.name,
+        info: raw.og_film_or_information || "",
+        reliability: raw.reliability || 0,
+        manufacturer: raw.manufacturer || "",
+        country: raw.country || "",
+        beginYear: raw.begin_year || "",
+        endYear: raw.end_year || "",
+        distributor: raw.distributor || "",
+        availability: raw.availability === undefined || raw.availability === null ? 1 : raw.availability,
+        dxExtract: raw.dx_extract || "",
+        dxFull: raw.dx_full || "",
+        image: raw.picture || ""
+    };
 }
 
-// Read every <tr> of the page. DOMParser builds a document without running its scripts.
-function parseFilmTable(html) {
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    const films = [];
-
-    for (const row of doc.querySelectorAll("table tr")) {
-        const cells = Array.from(row.querySelectorAll("td")).map((td) => {
-            const link = td.querySelector("a");
-            return link ? link.href : td.textContent.trim();
-        });
-        if (cells.length >= 2 && cells[1] !== "") {
-            films.push(parseRow(cells));
-        }
+// DX extract 1533 -> DX number "95-13" (same rule as the database)
+function getDxNumber(dxExtract) {
+    const number = parseInt(dxExtract, 10);
+    if (isNaN(number) || number < 16 || number > 2047) {
+        return "";
     }
-    return mergeDuplicates(films);
+    return `${Math.floor(number / 16)}-${number % 16}`;
 }
 
-// Load all films of one brand (saved in sessionStorage so the 2nd search is instant)
-async function loadBrand(brand) {
-    const key = toKey(brand);
-    const cacheName = `brand:${key}`;
-
-    const cached = sessionStorage.getItem(cacheName);
-    if (cached !== null) {
-        return JSON.parse(cached);
-    }
-
-    const html = await fetchText(`${FILM_PAGE}?table_filter=${key}`);
-    const films = parseFilmTable(html).filter((film) => toKey(film.brand).toLowerCase() === key.toLowerCase());
-
-    try {
-        sessionStorage.setItem(cacheName, JSON.stringify(films));
-    } catch (error) {
-        // storage full: just skip caching
-    }
-    return films;
+// The database uses 0 = discontinued, 1 = unknown, 2 or 3 = on the market
+function isAvailable(film) {
+    return film.availability >= 2;
 }
 
-// Load several brands one after another. onProgress shows a message.
-async function loadBrands(brands, onProgress) {
-    let films = [];
-    let failed = 0;
-    for (let i = 0; i < brands.length; i++) {
-        onProgress(`Loading ${brands[i]} (${i + 1}/${brands.length})...`);
-        try {
-            films = films.concat(await loadBrand(brands[i]));
-        } catch (error) {
-            failed++;
-        }
+function getStatusText(film) {
+    if (film.availability >= 2) {
+        return "on the market";
     }
-    if (failed === brands.length) {
-        throw new Error("could not load the film database. Check PROXIES in filmfinder.js");
+    if (film.availability === 0) {
+        return "discontinued";
     }
-    return films;
+    return "unknown";
 }
 
-// First number in the ISO text: "ISO 6-25" -> 6
+// A rounded label: filled gold = on the market, outlined = not available
+function makeStatusBadge(film) {
+    const badge = document.createElement("span");
+    badge.classList.add("status");
+    if (isAvailable(film)) {
+        badge.classList.add("status-on");
+    }
+    badge.textContent = getStatusText(film);
+    return badge;
+}
+
+// First common ISO number found in the film name: "Kodak Portra 400 new" -> 400
 function getIsoNumber(film) {
-    const match = String(film.iso).match(/\d+/);
-    return match ? parseInt(match[0], 10) : 0;
+    const numbers = film.name.match(/\d+/g) || [];
+    for (const text of numbers) {
+        if (ISO_VALUES.includes(parseInt(text, 10))) {
+            return parseInt(text, 10);
+        }
+    }
+    return 0;
 }
 
 function isBlackAndWhite(film) {
-    return /black|b&w|\bbw/i.test(`${film.colour} ${film.name}`);
+    return /b&w|black|\bbw|hp5|tri-x|t-max|tmax|delta|fp4|apx|acros|neopan|pan f|xp2|fomapan/i.test(`${film.name} ${film.info}`);
 }
 
-// Production status guessed from the date column
-function getStatus(film) {
-    const date = film.date.toLowerCase();
-    if (date.includes("re-released") || /\d{4}\s*-\s*$/.test(date)) {
-        return "Possibly still made";
+// Lab process, guessed from the film name / emulsion text
+function getProcess(film) {
+    const text = `${film.name} ${film.info}`.toLowerCase();
+
+    if (/slide|reversal|velvia|provia|ektachrome|e-6/.test(text)) {
+        return "E-6";
     }
-    if (/\d{4}\s*-\s*\??\d{4}/.test(date) || /^\??\s*-\s*\d{4}/.test(date)) {
-        return "Discontinued";
+    if (/ecn|motion picture|vision3/.test(text)) {
+        return "ECN-2";
     }
-    return "Unknown";
+    if (isBlackAndWhite(film)) {
+        return "Black & white";
+    }
+    return "C-41";
 }
 
-// Save the chosen film, then go to the result page
-function openResultPage(film) {
+// ----- Film pictures: your own file first, then the database picture -----
+function getImageCandidates(film) {
+    const candidates = [];
+    for (const name of [film.id, film.name]) {
+        for (const extension of LOCAL_IMAGE_EXTENSIONS) {
+            const path = `${LOCAL_IMAGE_FOLDER}${encodeURIComponent(name)}${extension}`;
+            if (!candidates.includes(path)) {
+                candidates.push(path);
+            }
+        }
+    }
+    if (film.image !== "") {
+        candidates.push(film.image);
+    }
+    return candidates;
+}
+
+// Create an <img> that tries each candidate in turn; if all fail it becomes a text box
+function createFilmPicture(film, imageClass, noImageClass, noImageText) {
+    const candidates = getImageCandidates(film);
+    let position = 0;
+
+    const image = document.createElement("img");
+    image.classList.add(imageClass);
+    image.alt = `Package of ${film.name}`;
+    image.loading = "lazy";
+    image.src = candidates[0];
+
+    // Event: this picture failed to load -> try the next one
+    image.addEventListener("error", () => {
+        position++;
+        if (position < candidates.length) {
+            image.src = candidates[position];
+        } else {
+            const placeholder = document.createElement("div");
+            placeholder.classList.add(noImageClass);
+            placeholder.textContent = noImageText;
+            image.replaceWith(placeholder);
+        }
+    });
+    return image;
+}
+
+// Remember a film so the detail view does not need to ask the API again
+function saveCurrentFilm(film) {
     sessionStorage.setItem("currentFilm", JSON.stringify(film));
-    window.location.href = `results.html?id=${encodeURIComponent(film.id)}`;
 }
 
-// Create a rounded button-style link
-function makeLink(text, url, isPrimary) {
-    const link = document.createElement("a");
-    link.classList.add("btn");
-    if (!isPrimary) {
-        link.classList.add("btn-outline");
-    }
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = text;
-    return link;
+function openFilmPage(film) {
+    saveCurrentFilm(film);
+    goTo(`results.html?film=${encodeURIComponent(film.id)}`);
 }
 
 
 // ==========================================================
-// 4. HOME PAGE (index.html)
+// 4. HOME PAGE (index.html): split screen = search | today's film
 // ==========================================================
 function initHomePage() {
     const searchForm = document.getElementById("search-form");
     const searchType = document.getElementById("search-type");
     const searchInput = document.getElementById("search-input");
-    const brandList = document.getElementById("brand-list");
-    const randomButton = document.getElementById("random-btn");
-    const weatherText = document.getElementById("weather-text");
+    const randomButton = document.getElementById("random-button");
+    const weatherBox = document.getElementById("weather-box");
+    const weatherTip = document.getElementById("weather-tip");
+    const loaderSlot = document.getElementById("loader-slot");
     const message = document.getElementById("message");
-    const resultsBox = document.getElementById("results");
 
-    // Application state: the films currently shown
-    let films = [];
+    // Application state: today's weather ideas (null until the weather is loaded)
+    let weatherIdeas = null;
 
     function showMessage(text, isError) {
         message.textContent = text;
         message.classList.toggle("error", isError);
     }
 
-    // Brand suggestions for the manufacturer search (no duplicates in different case)
-    const seenBrands = [];
-    for (const brand of BRANDS) {
-        if (!seenBrands.includes(brand.toLowerCase())) {
-            seenBrands.push(brand.toLowerCase());
-            const option = document.createElement("option");
-            option.value = brand;
-            brandList.appendChild(option);
-        }
-    }
-
-    // Render function: state -> user interface
-    function renderFilms() {
-        // Step 1: clear the old cards
-        resultsBox.replaceChildren();
-
-        // Step 2: loop through the state (show at most 60 cards)
-        for (const film of films.slice(0, 60)) {
-            // Step 3: create elements
-            const card = document.createElement("article");
-            card.classList.add("film-card");
-            card.setAttribute("tabindex", "0");
-
-            const title = document.createElement("h3");
-            title.textContent = film.name;
-
-            const maker = document.createElement("p");
-            maker.classList.add("card-maker");
-            maker.textContent = film.iso !== "" ? `${film.brand} · ${film.iso}` : film.brand;
-
-            card.append(title, maker);
-
-            // Step 4: events for each card
-            card.addEventListener("click", () => openResultPage(film));
-            card.addEventListener("keydown", (event) => {
-                if (event.key === "Enter") {
-                    openResultPage(film);
-                }
-            });
-            card.addEventListener("pointerenter", () => card.classList.add("highlight"));
-            card.addEventListener("pointerleave", () => card.classList.remove("highlight"));
-
-            // Step 5: insert into the page
-            resultsBox.appendChild(card);
-        }
-    }
-
-    // Find which brands are mentioned in the search text
-    function findBrandsInText(textLower) {
-        const padded = ` ${textLower} `;
-        return BRANDS.filter((brand) => padded.includes(` ${brand.toLowerCase()} `));
-    }
-
     // ----- Search -----
-    // Event: submit the search form
-    searchForm.addEventListener("submit", async (event) => {
+    // Event: submit the search form -> go to results.html
+    searchForm.addEventListener("submit", (event) => {
         event.preventDefault();
 
         const type = searchType.value;
@@ -363,64 +348,16 @@ function initHomePage() {
             return;
         }
 
-        try {
-            let found = [];
-
-            if (type === "dx") {
-                const digits = text.replace(/\D/g, "");
-                if (digits.length < 4) {
-                    showMessage("Type at least 4 digits of the DX code.", true);
-                    return;
-                }
-                const all = await loadBrands(POPULAR_BRANDS, (t) => showMessage(t, false));
-                found = all.filter((film) => film.dx.replace(/\D/g, "").includes(digits));
-
-            } else if (type === "manufacturer") {
-                const textLower = text.toLowerCase();
-                let brands = BRANDS.filter((brand) => brand.toLowerCase() === textLower);
-                if (brands.length === 0) {
-                    brands = BRANDS.filter((brand) => brand.toLowerCase().includes(textLower));
-                }
-                if (brands.length === 0) {
-                    showMessage("No manufacturer found. Pick one from the suggestions.", true);
-                    return;
-                }
-                if (brands.length > 6) {
-                    showMessage("Too many manufacturers match. Please be more specific.", true);
-                    return;
-                }
-                found = await loadBrands(brands, (t) => showMessage(t, false));
-
-            } else {
-                // Film name: remove any brand words, then match the rest against film names
-                const textLower = text.toLowerCase();
-                const brands = findBrandsInText(textLower);
-                let rest = ` ${textLower} `;
-                for (const brand of brands) {
-                    rest = rest.replace(` ${brand.toLowerCase()} `, " ");
-                }
-                const words = rest.trim().split(/\s+/).filter((word) => word !== "");
-
-                const all = await loadBrands(brands.length > 0 ? brands : POPULAR_BRANDS, (t) => showMessage(t, false));
-                found = all.filter((film) => words.every((word) => film.name.toLowerCase().includes(word)));
+        if (type === "dx") {
+            const digits = text.replace(/\D/g, "");
+            const isDxNumber = /^\d{1,3}\s*-\s*\d{1,2}$/.test(text);
+            if (!isDxNumber && digits.length !== 4 && digits.length !== 6) {
+                showMessage("Type a 6-digit DX code, a 4-digit extract, or a DX number like 87-7.", true);
+                return;
             }
-
-            films = found;
-            renderFilms();
-
-            if (films.length === 0) {
-                const extra = type === "dx" ? " Only a few films in this database have a DX code." : " Try fewer words.";
-                showMessage(`No films found.${extra}`, false);
-            } else if (films.length > 60) {
-                showMessage(`Found ${films.length} films. Showing the first 60. Add a film name to narrow it down.`, false);
-            } else {
-                showMessage(`Found ${films.length} film(s). Click one to see details.`, false);
-            }
-        } catch (error) {
-            films = [];
-            renderFilms();
-            showMessage(`Something went wrong: ${error.message}.`, true);
         }
+
+        goTo(`results.html?type=${type}&q=${encodeURIComponent(text)}`);
     });
 
     // Event: typing in the search box clears an old error
@@ -430,20 +367,17 @@ function initHomePage() {
         }
     });
 
-    // Event: changing the search type updates the placeholder and suggestions
+    // Event: changing the search type updates the placeholder
     searchType.addEventListener("change", () => {
         switch (searchType.value) {
             case "dx":
                 searchInput.placeholder = "e.g. 013994";
-                searchInput.removeAttribute("list");
                 break;
             case "manufacturer":
                 searchInput.placeholder = "e.g. Kodak";
-                searchInput.setAttribute("list", "brand-list");
                 break;
             default:
                 searchInput.placeholder = "e.g. Kodak Portra 400";
-                searchInput.removeAttribute("list");
         }
     });
 
@@ -455,7 +389,7 @@ function initHomePage() {
         }
     });
 
-    // ----- Random film from today's weather -----
+    // ----- Today's weather -----
 
     // Turn a weather code (Open-Meteo) into a simple group
     function getWeatherGroup(code, isDay) {
@@ -474,23 +408,38 @@ function initHomePage() {
     function getIdeas(group) {
         switch (group) {
             case "clear":
-                return { label: "Sunny", minIso: 25, maxIso: 200, blackAndWhite: false };
+                return { label: "Sunny", minIso: 25, maxIso: 200, blackAndWhite: false, tip: "Plenty of light: a slow film (ISO 25-200) gives fine grain." };
             case "cloudy":
-                return { label: "Cloudy", minIso: 200, maxIso: 400, blackAndWhite: false };
+                return { label: "Cloudy", minIso: 200, maxIso: 400, blackAndWhite: false, tip: "Soft light: a medium film (ISO 200-400) is a safe choice." };
             case "fog":
-                return { label: "Foggy", minIso: 100, maxIso: 800, blackAndWhite: true };
+                return { label: "Foggy", minIso: 100, maxIso: 800, blackAndWhite: true, tip: "Moody light: black & white film (ISO 100-800) suits fog." };
             case "rain":
-                return { label: "Rainy", minIso: 400, maxIso: 800, blackAndWhite: false };
+                return { label: "Rainy", minIso: 400, maxIso: 800, blackAndWhite: false, tip: "Dark and wet: a faster film (ISO 400-800) helps." };
             case "snow":
-                return { label: "Snowy", minIso: 100, maxIso: 200, blackAndWhite: false };
+                return { label: "Snowy", minIso: 100, maxIso: 200, blackAndWhite: false, tip: "Bright snow: a slow film (ISO 100-200) avoids over-exposure." };
             case "storm":
-                return { label: "Stormy", minIso: 400, maxIso: 3200, blackAndWhite: false };
+                return { label: "Stormy", minIso: 400, maxIso: 3200, blackAndWhite: false, tip: "Very dark sky: use a fast film (ISO 400-3200)." };
             default:
-                return { label: "Night", minIso: 800, maxIso: 3200, blackAndWhite: false };
+                return { label: "Night", minIso: 800, maxIso: 3200, blackAndWhite: false, tip: "Low light: use a fast film (ISO 800-3200)." };
         }
     }
 
-    // Ask for the user's location (fallback: Toronto)
+    // Weather picture from OpenWeather's free icon service (no key needed)
+    function getIconCode(code, isDay) {
+        let name = "01";
+        if (code === 1 || code === 2) name = "02";
+        else if (code === 3) name = "04";
+        else if (code === 45 || code === 48) name = "50";
+        else if (code >= 51 && code <= 57) name = "09";
+        else if (code >= 61 && code <= 67) name = "10";
+        else if (code >= 71 && code <= 77) name = "13";
+        else if (code >= 80 && code <= 82) name = "09";
+        else if (code >= 85 && code <= 86) name = "13";
+        else if (code >= 95) name = "11";
+        return name + (isDay === 0 ? "n" : "d");
+    }
+
+    // Ask for the user's location. After 2.5 seconds we use Toronto (keeps loading fast).
     function getLocation() {
         return new Promise((resolve) => {
             const toronto = { lat: 43.65, lon: -79.38, name: "Toronto" };
@@ -504,112 +453,319 @@ function initHomePage() {
                     lon: position.coords.longitude,
                     name: "your location"
                 }),
-                () => resolve(toronto)
+                () => resolve(toronto),
+                { timeout: 2500, maximumAge: 600000 }
             );
         });
     }
 
-    async function getWeather() {
-        const place = await getLocation();
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,is_day`;
-        const data = await fetchJson(url);
-        return {
-            placeName: place.name,
-            temperature: data.current.temperature_2m,
-            code: data.current.weather_code,
-            isDay: data.current.is_day
-        };
+    // Render function: weather data -> the weather box
+    function renderWeather(data, placeName, ideas) {
+        weatherBox.replaceChildren();
+
+        // Row 1: picture + big temperature
+        const now = document.createElement("div");
+        now.classList.add("weather-now");
+
+        const iconWrap = document.createElement("div");
+        iconWrap.classList.add("icon-wrap");
+        const icon = document.createElement("img");
+        icon.classList.add("weather-icon");
+        icon.src = `https://openweathermap.org/img/wn/${getIconCode(data.current.weather_code, data.current.is_day)}@2x.png`;
+        icon.alt = ideas.label;
+        icon.addEventListener("error", () => icon.remove());   // event: icon failed to load
+        iconWrap.appendChild(icon);
+
+        const info = document.createElement("div");
+        const temperature = document.createElement("p");
+        temperature.classList.add("temp");
+        temperature.textContent = `${Math.round(data.current.temperature_2m)}°C`;
+
+        const line = document.createElement("p");
+        line.classList.add("weather-line");
+        const tag = document.createElement("span");
+        tag.classList.add("tag");
+        tag.textContent = ideas.label;
+        line.append(tag, ` ${placeName}`);
+
+        const range = document.createElement("p");
+        range.classList.add("weather-line");
+        range.textContent = `High ${Math.round(data.daily.temperature_2m_max[0])}° / Low ${Math.round(data.daily.temperature_2m_min[0])}°`;
+
+        info.append(temperature, line, range);
+        now.append(iconWrap, info);
+
+        // Row 2: bars = temperature across the day
+        const bars = document.createElement("div");
+        bars.classList.add("day-bars");
+
+        const hours = [6, 9, 12, 15, 18, 21];
+        const temperatures = hours.map((hour) => data.hourly.temperature_2m[hour]);
+        const lowest = Math.min(...temperatures);
+        const highest = Math.max(...temperatures);
+
+        hours.forEach((hour, i) => {
+            const column = document.createElement("div");
+            column.classList.add("bar-col");
+
+            const value = document.createElement("span");
+            value.textContent = `${Math.round(temperatures[i])}°`;
+
+            const bar = document.createElement("div");
+            bar.classList.add("bar");
+            bar.style.height = `${20 + ((temperatures[i] - lowest) / (highest - lowest || 1)) * 50}px`;
+
+            const label = document.createElement("span");
+            label.textContent = `${hour}h`;
+
+            column.append(value, bar, label);
+            bars.appendChild(column);
+        });
+
+        weatherBox.append(now, bars);
+        weatherTip.textContent = ideas.tip;
     }
+
+    // Load today's weather (with the loading animation)
+    async function showWeather() {
+        const stopLoader = startLoader(loaderSlot);
+        try {
+            const place = await getLocation();
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
+                "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m" +
+                "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1";
+            const data = await fetchJson(url);
+
+            weatherIdeas = getIdeas(getWeatherGroup(data.current.weather_code, data.current.is_day));
+            renderWeather(data, place.name, weatherIdeas);
+        } catch (error) {
+            weatherBox.textContent = "Could not load today's weather.";
+            weatherTip.textContent = "The button below will still pick a film that is on the market.";
+        } finally {
+            stopLoader();
+        }
+    }
+
+    // ----- Random film (ONLY films that are on the market) -----
 
     // Films already suggested to this user (so we never repeat)
     function getSeenList() {
         return JSON.parse(localStorage.getItem("seenFilms") || "[]");
     }
 
+    // Does this film fit today's weather? (true for every film if the weather is unknown)
+    function fitsWeather(film) {
+        if (weatherIdeas === null) {
+            return true;
+        }
+        const iso = getIsoNumber(film);
+        const fitsIso = iso >= weatherIdeas.minIso && iso <= weatherIdeas.maxIso;
+        const fitsColour = weatherIdeas.blackAndWhite ? isBlackAndWhite(film) : true;
+        return fitsIso && fitsColour;
+    }
+
     // Event: click the random button
     randomButton.addEventListener("click", async () => {
         randomButton.disabled = true;
-        showMessage("Checking the weather...", false);
+        showMessage("", false);
+        const stopLoader = startLoader(loaderSlot);
 
         try {
-            const weather = await getWeather();
-            const ideas = getIdeas(getWeatherGroup(weather.code, weather.isDay));
+            const deadline = Date.now() + LOAD_LIMIT_MS;
+            const seen = getSeenList();
+            const pool = [];      // films on the market, not seen yet
+            let fitting = [];     // the ones that also fit the weather
 
-            // Show the weather summary
-            weatherText.replaceChildren();
-            const tag = document.createElement("span");
-            tag.classList.add("tag");
-            tag.textContent = ideas.label;
-            weatherText.append(tag, ` ${weather.temperature}°C at ${weather.placeName}`);
-
-            // Load films, then keep the ones that fit the weather
-            const all = await loadBrands(POPULAR_BRANDS, (t) => showMessage(t, false));
-
-            let candidates = all.filter((film) => {
-                const iso = getIsoNumber(film);
-                const fitsIso = iso >= ideas.minIso && iso <= ideas.maxIso;
-                const fitsColour = ideas.blackAndWhite ? isBlackAndWhite(film) : true;
-                return fitsIso && fitsColour && getStatus(film) !== "Discontinued";
-            });
-            if (candidates.length === 0) {
-                candidates = all.filter((film) => getIsoNumber(film) > 0);   // relax the rules
+            // Ask for random films (at most 2 times) until one fits the weather
+            for (let attempt = 0; attempt < 2 && fitting.length === 0; attempt++) {
+                if (Date.now() > deadline - 800) {
+                    break;
+                }
+                const data = await fetchApi("/api/random?limit=101", false, deadline);
+                for (const raw of data.data) {
+                    const film = normalizeFilm(raw);
+                    const isNew = !seen.includes(film.id) && !pool.some((item) => item.id === film.id);
+                    if (isAvailable(film) && isNew) {      // available films only
+                        pool.push(film);
+                    }
+                }
+                fitting = pool.filter(fitsWeather);
             }
-            if (candidates.length === 0) {
-                showMessage("No films with an ISO value were found.", true);
+
+            if (pool.length === 0) {
+                showMessage("No new film on the market found. Press the button again.", true);
                 return;
             }
 
-            // Remove films this user has already seen, so each press is different
-            let seen = getSeenList();
-            let fresh = candidates.filter((film) => !seen.includes(film.id));
-            if (fresh.length === 0) {
-                seen = [];            // everything was seen: start a new round
-                fresh = candidates;
-            }
+            const choices = fitting.length > 0 ? fitting : pool;
+            const picked = choices[Math.floor(Math.random() * choices.length)];
 
-            const picked = fresh[Math.floor(Math.random() * fresh.length)];
             seen.push(picked.id);
             localStorage.setItem("seenFilms", JSON.stringify(seen));
 
-            showMessage(`Today's pick: ${picked.brand} ${picked.name}`, false);
-            openResultPage(picked);
+            // The results page shows this note at the top
+            let note = "Today's film: on the market";
+            if (weatherIdeas !== null) {
+                note += fitting.length > 0
+                    ? ` and chosen for ${weatherIdeas.label.toLowerCase()} weather.`
+                    : `. No film on the market matched ${weatherIdeas.label.toLowerCase()} weather exactly, so this is a random one.`;
+            }
+            sessionStorage.setItem("pickNote", note);
+
+            openFilmPage(picked);
         } catch (error) {
             showMessage(`Something went wrong: ${error.message}.`, true);
         } finally {
+            stopLoader();
             randomButton.disabled = false;
         }
     });
+
+    // Event: when the page is ready, load the weather
+    window.addEventListener("load", showWeather);
 }
 
 
 // ==========================================================
-// 5. RESULT PAGE (results.html)
+// 5. RESULTS PAGE (results.html): list view + detail view
 // ==========================================================
-function initResultPage() {
+function initResultsPage() {
     const params = new URLSearchParams(window.location.search);
-    const filmId = params.get("id") || "";
+    const filmId = params.get("film");
+    const searchType = params.get("type") || "name";
+    const searchText = params.get("q") || "";
 
     const message = document.getElementById("message");
-    const detail = document.getElementById("detail");
+    const loaderSlot = document.getElementById("loader-slot");
+    const listView = document.getElementById("list-view");
+    const detailView = document.getElementById("detail");
 
-    // Lab process: use the database value, otherwise guess from the text
-    function getProcess(film) {
-        if (film.process !== "") {
-            return film.process;
-        }
-        const text = `${film.name} ${film.colour} ${film.notes}`.toLowerCase();
-
-        if (/slide|reversal|velvia|provia|ektachrome/.test(text)) {
-            return "E-6";
-        }
-        if (/ecn|motion picture|vision3/.test(text)) {
-            return "ECN-2";
-        }
-        if (/black|b&w|\bbw|hp5|tri-x|t-max|tmax|delta|fp4|apx|acros|neopan|pan f|xp2/.test(text)) {
-            return "Black & white";
-        }
-        return "C-41";
+    function showError(text) {
+        message.textContent = text;
+        message.classList.add("error");
     }
+
+    // VIEW 1: list of results (featured image on every card)
+
+    // Build the API address for the chosen search type
+    function buildSearchPath(type, text) {
+        const encoded = encodeURIComponent(text);
+
+        if (type === "manufacturer") {
+            return `/api/search?manufacturer=${encoded}&limit=100`;
+        }
+        if (type === "dx") {
+            const digits = text.replace(/\D/g, "");
+            if (/^\d{1,3}\s*-\s*\d{1,2}$/.test(text)) {
+                return `/api/search?dx_number=${encoded}&limit=100`;
+            }
+            if (digits.length === 6) {
+                return `/api/search?dx_full=${digits}&limit=100`;
+            }
+            if (digits.length === 4) {
+                return `/api/search?dx_extract=${digits}&limit=100`;
+            }
+            return "";
+        }
+        return `/api/search?name=${encoded}&limit=100`;
+    }
+
+    // Write one "Label: value" line (skipped when there is no value)
+    function addLine(parent, label, value) {
+        const line = document.createElement("p");
+        line.classList.add("line");
+
+        const strong = document.createElement("strong");
+        strong.textContent = `${label}: `;
+        line.appendChild(strong);
+
+        if (typeof value === "string") {
+            if (value === "") {
+                return;
+            }
+            line.append(value);
+        } else {
+            line.appendChild(value);     // an element, e.g. the availability badge
+        }
+        parent.appendChild(line);
+    }
+
+    // Render function: state (films) -> cards
+    function renderFilmList(films) {
+        const list = document.getElementById("film-list");
+        list.replaceChildren();
+
+        for (const film of films) {
+            const card = document.createElement("article");
+            card.classList.add("film-card");
+
+            // Featured image on top
+            card.appendChild(createFilmPicture(film, "card-image", "card-noimage", "No image available"));
+
+            // Text below
+            const body = document.createElement("div");
+            body.classList.add("card-body");
+
+            const title = document.createElement("h3");
+            const link = document.createElement("a");
+            link.href = `results.html?film=${encodeURIComponent(film.id)}`;
+            link.textContent = film.name;
+            link.addEventListener("click", () => saveCurrentFilm(film));   // event: open details
+            title.appendChild(link);
+            body.appendChild(title);
+
+            const certitude = film.reliability > 0 ? ` (certitude ${film.reliability}/4)` : "";
+            addLine(body, "DX number", getDxNumber(film.dxExtract));
+            addLine(body, "DX full code", film.dxFull);
+            addLine(body, "Manufacturer", film.manufacturer);
+            addLine(body, "Years", film.beginYear || film.endYear ? `${film.beginYear || "?"} - ${film.endYear || "present"}` : "");
+            addLine(body, "Availability", makeStatusBadge(film));
+
+            card.appendChild(body);
+            list.appendChild(card);
+        }
+    }
+
+    async function showListPage() {
+        const path = buildSearchPath(searchType, searchText);
+        if (searchText === "" || path === "") {
+            showError("Nothing to search. Go back and type a film name, a manufacturer or a DX code.");
+            return;
+        }
+
+        sessionStorage.setItem("lastSearch", window.location.search);   // for the Back button
+        document.title = `Results for ${searchText} - Film Finder`;
+        const stopLoader = startLoader(loaderSlot);
+
+        try {
+            const data = await fetchApi(path, true);
+            const films = data.data.map(normalizeFilm);
+
+            let label = `“${searchText}”`;
+            if (searchType === "dx") {
+                label = `DX code: ${searchText}`;
+            } else if (searchType === "manufacturer") {
+                label = `manufacturer: ${searchText}`;
+            }
+
+            document.getElementById("result-title").textContent = `Results for ${label}.`;
+            document.getElementById("result-count").textContent = films.length === 0
+                ? "Found 0 films."
+                : `Found ${films.length} films. Showing 1–${films.length}.`;
+
+            renderFilmList(films);
+            if (films.length === 0) {
+                message.textContent = "No results found. Try one or two words only.";
+            }
+            listView.classList.remove("hidden");
+        } catch (error) {
+            showError(`Something went wrong: ${error.message}.`);
+        } finally {
+            stopLoader();
+        }
+    }
+
+    // VIEW 2: one film
 
     function addInfoRow(list, label, value) {
         const row = document.createElement("div");
@@ -619,154 +775,210 @@ function initResultPage() {
         term.textContent = label;
 
         const description = document.createElement("dd");
-        description.textContent = value || "No data";
+        description.textContent = value || "Not listed";
 
         row.append(term, description);
         list.appendChild(row);
         return description;
     }
 
-    function showShopLinks(film) {
-        const query = encodeURIComponent(`${film.brand} ${film.name} film`);
-        document.getElementById("price-note").textContent =
-            "This database does not list prices or stock, so check live prices at these shops:";
+    // ----- Sample photos (state -> render -> slide) -----
+    let photos = [];        // state: the photos to show
+    let photoIndex = 0;     // state: which photo is visible
 
-        const box = document.getElementById("shop-links");
-        box.append(
-            makeLink("B&H Photo", `https://www.bhphotovideo.com/c/search?q=${query}`, true),
-            makeLink("eBay", `https://www.ebay.com/sch/i.html?_nkw=${query}`, false),
-            makeLink("Amazon", `https://www.amazon.com/s?k=${query}`, false),
-            makeLink("Google Shopping", `https://www.google.com/search?tbm=shop&q=${query}`, false)
-        );
+    const carousel = document.getElementById("carousel");
+    const slideTrack = document.getElementById("slide-track");
+    const slideCount = document.getElementById("slide-count");
+    const galleryNote = document.getElementById("gallery-note");
+
+    // Show photo number "index" (the track slides sideways, smoothly)
+    function moveToPhoto(index) {
+        if (photos.length === 0) {
+            return;
+        }
+        photoIndex = (index + photos.length) % photos.length;
+        slideTrack.style.transform = `translateX(-${photoIndex * 100}%)`;
+        slideCount.textContent = `${photoIndex + 1} / ${photos.length}`;
     }
 
-    // Sample photos come from Wikimedia Commons (every photo links to its source)
-    async function showPhotos(film) {
-        const note = document.getElementById("gallery-note");
-        const gallery = document.getElementById("gallery");
-        const query = encodeURIComponent(`${film.brand} ${film.name}`);
+    // Render function: photos -> slides
+    function renderPhotos() {
+        slideTrack.replaceChildren();
 
-        // Backup links are always shown
-        document.getElementById("photo-links").append(
-            makeLink("More on Flickr", `https://www.flickr.com/search/?text=${query}%20film`, true),
-            makeLink("More on r/analog", `https://www.reddit.com/r/analog/search/?q=${query}&restrict_sr=1`, false)
-        );
+        if (photos.length === 0) {
+            carousel.classList.add("hidden");
+            slideCount.textContent = "";
+            galleryNote.textContent = "No images for reference";
+            return;
+        }
 
+        galleryNote.textContent = "";
+        carousel.classList.remove("hidden");
+
+        for (const photo of photos) {
+            const slide = document.createElement("figure");
+            slide.classList.add("slide");
+
+            const image = document.createElement("img");
+            image.src = photo.url;
+            image.alt = `Sample photo from ${photo.source}`;
+            image.addEventListener("error", () => {        // event: broken photo
+                if (photo.backup && image.src !== photo.backup) {
+                    image.src = photo.backup;               // try the small version first
+                    return;
+                }
+                photos = photos.filter((item) => item !== photo);
+                photoIndex = 0;
+                renderPhotos();
+            });
+
+            const source = document.createElement("p");
+            source.classList.add("slide-source");
+            const link = document.createElement("a");
+            link.href = photo.sourceUrl;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = `Source: ${photo.source}`;
+            source.appendChild(link);
+
+            slide.append(image, source);
+            slideTrack.appendChild(slide);
+        }
+        moveToPhoto(photoIndex);
+    }
+
+    // Photos from Google (needs the keys at the top of this file)
+    async function searchGooglePhotos(film) {
+        const query = encodeURIComponent(`${film.name} film sample photos`);
+        const url = `https://www.googleapis.com/customsearch/v1?key=${GOOGLE_API_KEY}&cx=${GOOGLE_CX}` +
+            `&searchType=image&q=${query}&num=8&safe=active`;
+        const data = await fetchJson(url);
+
+        return (data.items || []).map((item) => ({
+            url: item.link,
+            backup: item.image ? item.image.thumbnailLink : "",
+            source: item.displayLink,
+            sourceUrl: item.image ? item.image.contextLink : item.link
+        }));
+    }
+
+    // Photos from Wikimedia Commons (no key needed)
+    async function searchCommonsPhotos(film) {
+        const query = encodeURIComponent(film.name);
         const url = "https://commons.wikimedia.org/w/api.php?action=query&generator=search" +
             `&gsrsearch=${query}&gsrnamespace=6&gsrlimit=8&prop=imageinfo` +
-            "&iiprop=url&iiurlwidth=400&format=json&origin=*";
+            "&iiprop=url&iiurlwidth=800&format=json&origin=*";
+        const data = await fetchJson(url);
+        const pages = data.query ? Object.values(data.query.pages) : [];
+        const found = [];
 
-        try {
-            const data = await fetchJson(url);
-            const pages = data.query ? Object.values(data.query.pages) : [];
-            let count = 0;
-
-            for (const page of pages) {
-                const info = page.imageinfo ? page.imageinfo[0] : null;
-                if (!info || !/\.(jpe?g|png)$/i.test(page.title)) {
-                    continue;
-                }
-
-                const figure = document.createElement("figure");
-
-                const imageLink = document.createElement("a");
-                imageLink.href = info.descriptionurl;
-                imageLink.target = "_blank";
-                imageLink.rel = "noopener";
-
-                const image = document.createElement("img");
-                image.src = info.thumburl;
-                image.alt = `Sample photo: ${page.title}`;
-                image.loading = "lazy";
-                imageLink.appendChild(image);
-
-                const caption = document.createElement("figcaption");
-                const source = document.createElement("a");
-                source.href = info.descriptionurl;
-                source.target = "_blank";
-                source.rel = "noopener";
-                source.textContent = "Source: Wikimedia Commons";
-                caption.appendChild(source);
-
-                figure.append(imageLink, caption);
-                gallery.appendChild(figure);
-                count++;
+        for (const page of pages) {
+            const info = page.imageinfo ? page.imageinfo[0] : null;
+            if (info && /\.(jpe?g|png)$/i.test(page.title)) {
+                found.push({ url: info.thumburl, backup: "", source: "Wikimedia Commons", sourceUrl: info.descriptionurl });
             }
-
-            note.textContent = count > 0
-                ? "Photos from Wikimedia Commons. Click a photo to see its author and license."
-                : "No sample photos found on Wikimedia Commons. Try the links below.";
-        } catch (error) {
-            note.textContent = "Could not load sample photos. Try the links below.";
         }
+        return found;
     }
 
-    function showLabs(film) {
-        const process = getProcess(film);
-        document.getElementById("lab-note").textContent =
-            `This film needs ${process} processing. Ask the lab if they develop it before you send it in.`;
+    async function loadPhotos(film) {
+        const cacheName = `photos:${film.id}`;
+        const cached = localStorage.getItem(cacheName);
+        if (cached !== null) {
+            photos = JSON.parse(cached);
+            renderPhotos();
+            return;
+        }
 
-        const box = document.getElementById("lab-links");
-        box.append(
-            makeLink("Downtown Camera", "https://findmyfilmlab.com/location/downtown-camera/", true),
-            makeLink("Find another lab", "https://findmyfilmlab.com/", false),
-            makeLink("Search on Google Maps",
-                `https://www.google.com/maps/search/film+developing+lab+${encodeURIComponent(process.split(" ")[0])}`, false)
-        );
+        let found = [];
+        if (GOOGLE_API_KEY !== "" && GOOGLE_CX !== "") {
+            try {
+                found = await searchGooglePhotos(film);
+            } catch (error) {
+                found = [];
+            }
+        }
+        if (found.length === 0) {
+            try {
+                found = await searchCommonsPhotos(film);
+            } catch (error) {
+                found = [];
+            }
+        }
+
+        if (found.length > 0) {
+            localStorage.setItem(cacheName, JSON.stringify(found));   // saves Google's daily quota
+        }
+        photos = found;
+        renderPhotos();
     }
 
-    // Render function for the whole page
+    // Events: previous / next photo
+    document.getElementById("prev-button").addEventListener("click", () => moveToPhoto(photoIndex - 1));
+    document.getElementById("next-button").addEventListener("click", () => moveToPhoto(photoIndex + 1));
+
+    // Event: arrow keys change the photo too
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") {
+            moveToPhoto(photoIndex - 1);
+        } else if (event.key === "ArrowRight") {
+            moveToPhoto(photoIndex + 1);
+        }
+    });
+
+    // Event: the small "<" button goes back to the last search (or the home page)
+    document.getElementById("back-button").addEventListener("click", () => {
+        const lastSearch = sessionStorage.getItem("lastSearch");
+        goTo(lastSearch !== null ? `results.html${lastSearch}` : "index.html");
+    });
+
+    // Render function for the detail view
     function renderDetail(film) {
         document.title = `${film.name} - Film Finder`;
-        document.getElementById("film-title").textContent = `${film.brand} ${film.name}`;
+        document.getElementById("film-title").textContent = film.name.toUpperCase();
 
-        // Film Rescue has no package images, so show a placeholder and a search link
-        const imageBox = document.getElementById("image-box");
-        const placeholder = document.createElement("div");
-        placeholder.classList.add("no-image");
-        placeholder.textContent = "This database has no package photo for this film.";
+        // Note from the "Pick a film for this sky" button
+        const pickNote = sessionStorage.getItem("pickNote");
+        if (pickNote !== null) {
+            const noteBox = document.getElementById("pick-note");
+            noteBox.textContent = pickNote;
+            noteBox.classList.remove("hidden");
+            sessionStorage.removeItem("pickNote");
+        }
 
-        const packageQuery = encodeURIComponent(`${film.brand} ${film.name} film box`);
-        const packageLink = makeLink("Find package photos", `https://www.google.com/search?tbm=isch&q=${packageQuery}`, true);
-        imageBox.append(placeholder, packageLink);
+        // Featured image
+        document.getElementById("image-box").appendChild(
+            createFilmPicture(film, "package-img", "no-image", "No package picture for this film yet.")
+        );
 
         // Info list
         const list = document.getElementById("info-list");
-        addInfoRow(list, "Manufacturer", film.brand);
-        addInfoRow(list, "Film", film.name);
-        addInfoRow(list, "ISO / ASA", film.iso);
-        addInfoRow(list, "Film format", film.formats);
-        addInfoRow(list, "Type / emulsion", film.colour);
+        const years = (film.beginYear || film.endYear)
+            ? `${film.beginYear || "?"} - ${film.endYear || "present"}`
+            : "";
+        const certitude = film.reliability > 0 ? ` (certitude ${film.reliability}/4)` : "";
+        const hasDx = film.dxExtract !== "" || film.dxFull !== "";
+
+        addInfoRow(list, "Manufacturer", film.manufacturer);
+        addInfoRow(list, "Film format", hasDx ? "35mm (135, DX coded)" : "");
+        addInfoRow(list, "Exposures", "Not listed. 35mm rolls are usually sold as 12, 24 or 36.");
         addInfoRow(list, "Lab process", getProcess(film));
-        addInfoRow(list, "DX code", film.dx);
-        addInfoRow(list, "Country", film.country);
-        addInfoRow(list, "Years produced", film.date);
+        addInfoRow(list, "DX number", getDxNumber(film.dxExtract));
+        addInfoRow(list, "DX extract", film.dxExtract);
+        addInfoRow(list, "DX full code", film.dxFull);
+        addInfoRow(list, "Origin", film.country);
+        addInfoRow(list, "Distributor", film.distributor);
+        addInfoRow(list, "Years produced", years);
 
         const availability = addInfoRow(list, "Availability", "");
-        const badge = document.createElement("span");
-        badge.classList.add("badge");
-        badge.textContent = getStatus(film);
-        availability.replaceChildren(badge);
+        availability.replaceChildren(makeStatusBadge(film));
 
-        addInfoRow(list, "Notes", film.notes);
-
-        const sheet = addInfoRow(list, "Data sheet", "");
-        if (film.dataSheet !== "") {
-            sheet.replaceChildren(makeLink("Open data sheet", film.dataSheet, false));
-        } else {
-            sheet.textContent = "No data sheet listed";
-        }
-
-        showShopLinks(film);
-        showPhotos(film);
-        showLabs(film);
-
-        message.classList.add("hidden");
-        detail.classList.remove("hidden");
+        detailView.classList.remove("hidden");
+        loadPhotos(film);     // photos load in the background
     }
 
-    async function loadFilm() {
-        // First try the film saved by the previous page
+    async function showDetailPage() {
+        // First try the film saved by the previous page (instant)
         const saved = sessionStorage.getItem("currentFilm");
         if (saved !== null) {
             const film = JSON.parse(saved);
@@ -776,30 +988,33 @@ function initResultPage() {
             }
         }
 
-        // Otherwise load the brand again and look for the film (id = "brand|name")
+        // Otherwise ask the API
+        const stopLoader = startLoader(loaderSlot);
         try {
-            const brand = filmId.split("|")[0];
-            const films = await loadBrand(brand);
-            const film = films.find((item) => item.id === filmId);
-            if (film === undefined) {
-                throw new Error("film not found");
-            }
-            renderDetail(film);
+            const data = await fetchApi(`/api/film/${encodeURIComponent(filmId)}`, true);
+            renderDetail(normalizeFilm(data.data));
         } catch (error) {
-            message.textContent = "Could not load this film. Go back and search again.";
-            message.classList.add("error");
+            showError("Could not load this film. Go back and search again.");
+        } finally {
+            stopLoader();
         }
     }
 
-    // Event: run when the page has finished loading
-    window.addEventListener("load", loadFilm);
+    // Event: when the page is ready, show the right view
+    window.addEventListener("load", () => {
+        if (filmId !== null) {
+            showDetailPage();
+        } else {
+            showListPage();
+        }
+    });
 }
 
 
-// ---------- 6. START THE RIGHT PAGE ----------
+// 6. START THE RIGHT PAGE
 if (document.getElementById("search-form") !== null) {
     initHomePage();
 }
-if (document.getElementById("detail") !== null) {
-    initResultPage();
+if (document.getElementById("film-list") !== null) {
+    initResultsPage();
 }
