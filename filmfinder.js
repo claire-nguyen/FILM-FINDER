@@ -6,7 +6,7 @@ const PICTURE_BASE = "https://thebigfilmdatabase.merinorus.com/pictures/";
 const LOAD_LIMIT_MS = 4500;
 
 // ADD MORE FILM PICTURES INSTRUCTION
-// 1. Put your pictures in the "images" folder (next to index.html).
+// 1. Put pictures in the "images" folder (next to index.html).
 // 2. Name each file like the film's url name, e.g.  kodak-portra-400-new.jpg
 //    (the url name is the text after "film=" in the address bar of a film page).
 //    A file named exactly like the film also works:  Kodak Portra 400 new.jpg
@@ -35,7 +35,6 @@ function applyTheme(theme) {
     }
 }
 
-// Event: click the theme button
 themeButton.addEventListener("click", () => {
     const newTheme = document.body.classList.contains("light") ? "dark" : "light";
     localStorage.setItem("theme", newTheme);
@@ -46,14 +45,10 @@ applyTheme(localStorage.getItem("theme") || "dark");
 
 // 3. SHARED HELPERS
 
-// ----- 3a. Network -----
-
-// Go to another page
 function goTo(url) {
     window.location.href = url;
 }
 
-// fetch() that gives up after some milliseconds
 async function fetchWithTimeout(url, milliseconds) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), milliseconds);
@@ -64,7 +59,7 @@ async function fetchWithTimeout(url, milliseconds) {
     }
 }
 
-// Request JSON from any API (weather, photos)
+// Request JSON from any API
 async function fetchJson(url) {
     const response = await fetchWithTimeout(url, 3000);
     if (!response.ok) {
@@ -73,8 +68,7 @@ async function fetchJson(url) {
     return await response.json();
 }
 
-// ----- Local film database (film_database.csv) -----
-
+//  Local film database 
 // CSV reader: handles ; separators, "quoted ; fields" and "" inside quotes
 function parseCsv(text, delimiter) {
     const rows = [];
@@ -83,7 +77,7 @@ function parseCsv(text, delimiter) {
     let inQuotes = false;
 
     if (text.charCodeAt(0) === 0xFEFF) {
-        text = text.slice(1);       // remove the BOM
+        text = text.slice(1);
     }
 
     for (let i = 0; i < text.length; i++) {
@@ -132,7 +126,6 @@ function makeSlug(name) {
 
 let filmTablePromise = null;
 
-// Load and read the CSV once; every later call reuses the result
 function loadFilmTable() {
     if (filmTablePromise === null) {
         filmTablePromise = fetch(CSV_FILE)
@@ -208,7 +201,6 @@ async function fetchApi(path) {
         return { data: found };
     }
 
-    // /api/random : random films, taken from the ones on the market
     if (url.pathname === "/api/random") {
         const onMarket = films.filter((film) => film.availability >= 2);
         const pool = onMarket.length > 0 ? onMarket : films;
@@ -220,7 +212,6 @@ async function fetchApi(path) {
         return { data: copy.slice(0, limit) };
     }
 
-    // /api/search?name= | manufacturer= | dx_full= | dx_extract= | dx_number=
     let matches = [];
     if (query.get("name") !== null) {
         const words = simplify(query.get("name")).split(/\s+/).filter(Boolean);
@@ -248,7 +239,6 @@ async function fetchApi(path) {
 }
 
 // ----- 3b. Loading animation: a film strip rolls out of a canister -----
-// startLoader() shows it and returns a function that finishes and removes it.
 function startLoader(container) {
     const loader = document.createElement("div");
     loader.classList.add("loader");
@@ -299,7 +289,6 @@ function startLoader(container) {
 
 // ----- 3c. Film data -----
 
-// Turn one film from the API into a simple object we control
 function normalizeFilm(raw) {
     return {
         id: raw.url_name,
