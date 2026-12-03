@@ -1,17 +1,10 @@
 // 1. SETTINGS
-const API_BASE = "https://thebigfilmdatabase.merinorus.com";
+const CSV_FILE = "film_database.csv";
 
-// The film API does not allow other websites to read it (no CORS), so we try a direct
-// request and two public proxies. The route that worked last is tried first.
-const PROXIES = [
-    "https://api.allorigins.win/raw?url=",
-    "https://api.codetabs.com/v1/proxy?quest="
-];
+const PICTURE_BASE = "https://thebigfilmdatabase.merinorus.com/pictures/";
 
-const LOAD_LIMIT_MS = 12000;
-
-//SEARCH API
-const SERPER_API_KEY = "";
+// Weather / photo requests must finish within this many milliseconds
+const LOAD_LIMIT_MS = 4500;
 
 // ADD MORE FILM PICTURES INSTRUCTION
 // 1. Put your pictures in the "images" folder (next to index.html).
@@ -77,59 +70,178 @@ async function fetchJson(url) {
     return await response.json();
 }
 
-// Request JSON from the film database. Answers are saved in sessionStorage so the
-// same request is instant the second time (the API allows 30 requests per 30 seconds).
-async function fetchApi(path, useCache, deadline) {
-    const cacheName = `api:${path}`;
-    if (useCache) {
-        const cached = sessionStorage.getItem(cacheName);
-        if (cached !== null) {
-            return JSON.parse(cached);
-        }
+// ----- Local film database (film_database.csv) -----
+
+// Small CSV reader: handles ; separators, "quoted ; fields" and "" inside quotes
+function parseCsv(text, delimiter) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+
+    if (text.charCodeAt(0) === 0xFEFF) {
+        text = text.slice(1);       // remove the BOM
     }
 
-    const stopAt = deadline || Date.now() + LOAD_LIMIT_MS;
-    const url = API_BASE + path;
-    const firstRoute = Number(sessionStorage.getItem("bestRoute") || 0);
-    let lastError = new Error("no time left");
-
-    // Try the route that worked last first, then the others
-    for (let i = 0; i < PROXIES.length; i++) {
-        const routeNumber = (firstRoute + i) % PROXIES.length;
-        const proxy = PROXIES[routeNumber];
-        const timeLeft = stopAt - Date.now();
-        if (timeLeft < 500) {
-            break;
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (inQuotes) {
+            if (char === '"' && text[i + 1] === '"') {
+                field += '"';
+                i++;
+            } else if (char === '"') {
+                inQuotes = false;
+            } else {
+                field += char;
+            }
+        } else if (char === '"') {
+            inQuotes = true;
+        } else if (char === delimiter) {
+            row.push(field);
+            field = "";
+        } else if (char === "\n" || char === "\r") {
+            if (char === "\r" && text[i + 1] === "\n") {
+                i++;
+            }
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+        } else {
+            field += char;
         }
+    }
+    if (field !== "" || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+    }
+    return rows;
+}
 
-        const fullUrl = proxy === "" ? url : proxy + encodeURIComponent(url);
-        try {
-            const response = await fetchWithTimeout(fullUrl, Math.min(5000, timeLeft));
-            if (response.status === 429) {
-                throw new Error("too many requests, please wait 30 seconds");
-            }
-            if (!response.ok) {
-                throw new Error(`status ${response.status}`);
-            }
-            const data = await response.json();
-            if (data.data === undefined) {
-                throw new Error("unexpected answer");
-            }
+// lower case, no accents: "Fujifilm Velvia" == "fujifilm velvia"
+function simplify(text) {
+    return String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
 
-            sessionStorage.setItem("bestRoute", String(routeNumber));
-            if (useCache) {
-                try {
-                    sessionStorage.setItem(cacheName, JSON.stringify(data));
-                } catch (error) {
-                    // storage full: skip caching
+function makeSlug(name) {
+    return simplify(name).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "film";
+}
+
+let filmTablePromise = null;
+
+// Load and read the CSV once; every later call reuses the result
+function loadFilmTable() {
+    if (filmTablePromise === null) {
+        filmTablePromise = fetch(CSV_FILE)
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`cannot load ${CSV_FILE} (status ${response.status})`);
                 }
-            }
-            return data;
-        } catch (error) {
-            lastError = error;     // try the next route
-        }
+                return response.text();
+            })
+            .then((text) => {
+                const rows = parseCsv(text, ";");
+                rows.shift();                      // header line
+                const usedSlugs = new Set();
+                const films = [];
+
+                for (const row of rows) {
+                    const name = (row[2] || "").trim();
+                    if (name === "") {
+                        continue;
+                    }
+                    let slug = makeSlug(name);
+                    let count = 2;
+                    while (usedSlugs.has(slug)) {
+                        slug = `${makeSlug(name)}-${count++}`;
+                    }
+                    usedSlugs.add(slug);
+
+                    const picture = (row[11] || "").trim();
+                    const availability = (row[10] || "").trim();
+                    films.push({
+                        url_name: slug,
+                        name: name,
+                        og_film_or_information: (row[3] || "").trim(),
+                        manufacturer: (row[4] || "").trim(),
+                        reliability: Number(row[5]) || 0,
+                        country: (row[6] || "").trim(),
+                        begin_year: (row[7] || "").replace(/\u00a0/g, " ").trim(),
+                        end_year: (row[8] || "").replace(/\u00a0/g, " ").trim(),
+                        distributor: (row[9] || "").trim(),
+                        availability: availability === "" ? 1 : Number(availability),
+                        dx_extract: (row[0] || "").trim(),
+                        dx_full: (row[1] || "").trim(),
+                        picture: picture === "" ? "" : PICTURE_BASE + picture,
+                        searchName: simplify(name),
+                        searchManufacturer: simplify(row[4] || "")
+                    });
+                }
+                return films;
+            })
+            .catch((error) => {
+                filmTablePromise = null;           // allow a retry
+                throw error;
+            });
     }
-    throw new Error(`the film database did not answer in time (${lastError.message})`);
+    return filmTablePromise;
+}
+
+// Same job as the old online API, but answered from the local file.
+// Returns { data: ... } so the rest of the code did not need to change.
+async function fetchApi(path) {
+    const films = await loadFilmTable();
+    const url = new URL(path, "http://local");
+    const query = url.searchParams;
+    const limit = Number(query.get("limit")) || 100;
+
+    // /api/film/<id>
+    if (url.pathname.startsWith("/api/film/")) {
+        const id = decodeURIComponent(url.pathname.slice("/api/film/".length));
+        const found = films.find((film) => film.url_name === id);
+        if (!found) {
+            throw new Error("film not found");
+        }
+        return { data: found };
+    }
+
+    // /api/random : random films, taken from the ones on the market
+    if (url.pathname === "/api/random") {
+        const onMarket = films.filter((film) => film.availability >= 2);
+        const pool = onMarket.length > 0 ? onMarket : films;
+        const copy = pool.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return { data: copy.slice(0, limit) };
+    }
+
+    // /api/search?name= | manufacturer= | dx_full= | dx_extract= | dx_number=
+    let matches = [];
+    if (query.get("name") !== null) {
+        const words = simplify(query.get("name")).split(/\s+/).filter(Boolean);
+        matches = films.filter((film) => words.every((word) => film.searchName.includes(word)));
+        const start = words.join(" ");
+        matches.sort((a, b) => {
+            const aFirst = a.searchName.startsWith(start) ? 0 : 1;
+            const bFirst = b.searchName.startsWith(start) ? 0 : 1;
+            return aFirst - bFirst || a.name.localeCompare(b.name);
+        });
+    } else if (query.get("manufacturer") !== null) {
+        const text = simplify(query.get("manufacturer")).trim();
+        matches = films.filter((film) => film.searchManufacturer.includes(text) || film.searchName.includes(text));
+        matches.sort((a, b) => b.availability - a.availability || a.name.localeCompare(b.name));
+    } else if (query.get("dx_full") !== null) {
+        matches = films.filter((film) => film.dx_full === query.get("dx_full"));
+    } else if (query.get("dx_extract") !== null) {
+        matches = films.filter((film) => film.dx_extract === query.get("dx_extract"));
+    } else if (query.get("dx_number") !== null) {
+        const parts = query.get("dx_number").split("-").map((part) => parseInt(part, 10));
+        const extract = parts[0] * 16 + parts[1];
+        matches = films.filter((film) => film.dx_extract !== "" && parseInt(film.dx_extract, 10) === extract);
+    }
+    return { data: matches.slice(0, limit) };
 }
 
 // ----- 3b. Loading animation: a film strip rolls out of a canister -----
@@ -291,6 +403,8 @@ function getImageCandidates(film) {
         }
     }
     if (film.image !== "") {
+        const fileName = film.image.split("/").pop();
+        candidates.push(`${LOCAL_IMAGE_FOLDER}${fileName}`);      // images/<Pic from the CSV>
         candidates.push(film.image);
     }
     return candidates;
@@ -936,22 +1050,6 @@ function initResultsPage() {
         moveToPhoto(photoIndex);
     }
 
-    async function searchGooglePhotos(film) {
-        const query = encodeURIComponent(`${film.name} film`);
-
-        let data = await fetchJson(`${base}&siteSearch=lomography.com&siteSearchFilter=i`);
-        if (!data.items || data.items.length === 0) {
-            data = await fetchJson(base);
-        }
-
-        return (data.items || []).map((item) => ({
-            url: item.link,
-            backup: item.image ? item.image.thumbnailLink : "",
-            source: item.displayLink,
-            sourceUrl: item.image ? item.image.contextLink : item.link
-        }));
-    }
-
     // Photos from Wikimedia Commons (no key needed)
     async function searchCommonsPhotos(film) {
         const query = encodeURIComponent(film.name);
@@ -981,13 +1079,6 @@ function initResultsPage() {
         }
 
         let found = [];
-        if (GOOGLE_API_KEY !== "" && GOOGLE_CX !== "") {
-            try {
-                found = await searchGooglePhotos(film);
-            } catch (error) {
-                found = [];
-            }
-        }
         if (found.length === 0) {
             try {
                 found = await searchCommonsPhotos(film);
