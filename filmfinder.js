@@ -4,13 +4,11 @@ const API_BASE = "https://thebigfilmdatabase.merinorus.com";
 // The film API does not allow other websites to read it (no CORS), so we try a direct
 // request and two public proxies. The route that worked last is tried first.
 const PROXIES = [
-    "",
     "https://api.allorigins.win/raw?url=",
     "https://api.codetabs.com/v1/proxy?quest="
 ];
 
-// Every film request must finish (or give up) within this many milliseconds
-const LOAD_LIMIT_MS = 4500;
+const LOAD_LIMIT_MS = 10000;
 
 //SEARCH API
 const SERPER_API_KEY = "";
@@ -106,7 +104,7 @@ async function fetchApi(path, useCache, deadline) {
 
         const fullUrl = proxy === "" ? url : proxy + encodeURIComponent(url);
         try {
-            const response = await fetchWithTimeout(fullUrl, Math.min(2500, timeLeft));
+            const response = await fetchWithTimeout(fullUrl, Math.min(4500, timeLeft));
             if (response.status === 429) {
                 throw new Error("too many requests, please wait 30 seconds");
             }
