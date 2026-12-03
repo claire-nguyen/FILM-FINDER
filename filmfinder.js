@@ -1,32 +1,34 @@
 // 1. SETTINGS
 const API_BASE = "https://thebigfilmdatabase.merinorus.com";
 
+// The film API does not allow other websites to read it (no CORS), so we try a direct
+// request and two public proxies. The route that worked last is tried first.
 const PROXIES = [
     "",
     "https://api.allorigins.win/raw?url=",
     "https://api.codetabs.com/v1/proxy?quest="
 ];
 
-// LOADING TIME
+// Every film request must finish (or give up) within this many milliseconds
 const LOAD_LIMIT_MS = 4500;
 
+//SEARCH API
+const SERPER_API_KEY = "";
+
+// ADD MORE FILM PICTURES INSTRUCTION
+// 1. Put your pictures in the "images" folder (next to index.html).
+// 2. Name each file like the film's url name, e.g.  kodak-portra-400-new.jpg
+//    (the url name is the text after "film=" in the address bar of a film page).
+//    A file named exactly like the film also works:  Kodak Portra 400 new.jpg
+// 3. Nothing else to do: the site looks in the folder automatically and uses the
+//    database picture when your file does not exist.
 const LOCAL_IMAGE_FOLDER = "images/";
 const LOCAL_IMAGE_EXTENSIONS = [".jpg"];
-// ===========================================================================
 
-// ===== ADD YOUR GOOGLE KEYS HERE (for sample photos from Google) ===========
-// Without keys the sample photos come from Wikimedia Commons instead.
-// How to get them: programmablesearchengine.google.com -> create a search engine
-// ("Search the entire web", turn ON image search) -> copy its ID into GOOGLE_CX.
-// console.cloud.google.com -> enable "Custom Search API" -> create an API key.
-const GOOGLE_API_KEY = "https://thebigfilmdatabase.merinorus.com";
-const GOOGLE_CX = "";
-// ===========================================================================
-
+// Common film speeds (ISO). Used to read the speed from a film name like "Portra 400".
 const ISO_VALUES = [25, 50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1600, 3200];
 
-
-// 2. LIGHT / DARK MODE TOGGLE (both pages)
+// 2. LIGHT / DARK MODE (both pages)
 const themeButton = document.getElementById("theme-button");
 
 function applyTheme(theme) {
@@ -48,12 +50,16 @@ themeButton.addEventListener("click", () => {
 
 applyTheme(localStorage.getItem("theme") || "dark");
 
+// 3. SHARED HELPERS
 
-// 3. HELPER FUNCTIONS 
+// ----- 3a. Network -----
+
+// Go to another page (a function, so it is easy to test)
 function goTo(url) {
     window.location.href = url;
 }
 
+// fetch() that gives up after some milliseconds (keeps loading under 5 seconds)
 async function fetchWithTimeout(url, milliseconds) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), milliseconds);
@@ -64,6 +70,7 @@ async function fetchWithTimeout(url, milliseconds) {
     }
 }
 
+// Request JSON from any API (weather, photos)
 async function fetchJson(url) {
     const response = await fetchWithTimeout(url, 3000);
     if (!response.ok) {
@@ -72,7 +79,8 @@ async function fetchJson(url) {
     return await response.json();
 }
 
-// Request JSON from the film database.
+// Request JSON from the film database. Answers are saved in sessionStorage so the
+// same request is instant the second time (the API allows 30 requests per 30 seconds).
 async function fetchApi(path, useCache, deadline) {
     const cacheName = `api:${path}`;
     if (useCache) {
@@ -115,17 +123,18 @@ async function fetchApi(path, useCache, deadline) {
                 try {
                     sessionStorage.setItem(cacheName, JSON.stringify(data));
                 } catch (error) {
+                    // storage full: skip caching
                 }
             }
             return data;
         } catch (error) {
-            lastError = error;
+            lastError = error;     // try the next route
         }
     }
     throw new Error(`the film database did not answer in time (${lastError.message})`);
 }
 
-// Loading animation: a film strip rolls out of a canister from left to right.
+// ----- 3b. Loading animation: a film strip rolls out of a canister -----
 // startLoader() shows it and returns a function that finishes and removes it.
 function startLoader(container) {
     const loader = document.createElement("div");
@@ -174,6 +183,8 @@ function startLoader(container) {
         setTimeout(() => loader.remove(), 350);
     };
 }
+
+// ----- 3c. Film data -----
 
 // Turn one film from the API into a simple object we control
 function normalizeFilm(raw) {
@@ -260,7 +271,17 @@ function getProcess(film) {
     return "C-41";
 }
 
-// ----- Film pictures: your own file first, then the database picture -----
+// Remember a film so the detail view does not need to ask the API again
+function saveCurrentFilm(film) {
+    sessionStorage.setItem("currentFilm", JSON.stringify(film));
+}
+
+function openFilmPage(film) {
+    saveCurrentFilm(film);
+    goTo(`results.html?film=${encodeURIComponent(film.id)}`);
+}
+
+// ----- 3d. Film pictures: your own file first, then the database picture -----
 function getImageCandidates(film) {
     const candidates = [];
     for (const name of [film.id, film.name]) {
@@ -303,20 +324,7 @@ function createFilmPicture(film, imageClass, noImageClass, noImageText) {
     return image;
 }
 
-// Remember a film so the detail view does not need to ask the API again
-function saveCurrentFilm(film) {
-    sessionStorage.setItem("currentFilm", JSON.stringify(film));
-}
-
-function openFilmPage(film) {
-    saveCurrentFilm(film);
-    goTo(`results.html?film=${encodeURIComponent(film.id)}`);
-}
-
-
-// ==========================================================
-// 4. HOME PAGE (index.html): split screen = search | today's film
-// ==========================================================
+// 4. HOME PAGE (index.html): search | Daily Mystery Roll
 function initHomePage() {
     const searchForm = document.getElementById("search-form");
     const searchType = document.getElementById("search-type");
@@ -335,7 +343,22 @@ function initHomePage() {
         message.classList.toggle("error", isError);
     }
 
+    // Coming back from a search that found nothing: show the error and the old search
+    const searchError = sessionStorage.getItem("searchError");
+    if (searchError !== null) {
+        showMessage(searchError, true);
+        sessionStorage.removeItem("searchError");
+
+        const last = JSON.parse(sessionStorage.getItem("lastQuery") || "{}");
+        if (last.text) {
+            searchType.value = last.type;
+            searchInput.value = last.text;      // the user can edit it and search again
+            searchInput.focus();
+        }
+    }
+
     // ----- Search -----
+
     // Event: submit the search form -> go to results.html
     searchForm.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -467,14 +490,11 @@ function initHomePage() {
         const now = document.createElement("div");
         now.classList.add("weather-now");
 
-        const iconWrap = document.createElement("div");
-        iconWrap.classList.add("icon-wrap");
         const icon = document.createElement("img");
         icon.classList.add("weather-icon");
         icon.src = `https://openweathermap.org/img/wn/${getIconCode(data.current.weather_code, data.current.is_day)}@2x.png`;
         icon.alt = ideas.label;
-        icon.addEventListener("error", () => icon.remove());   // event: icon failed to load
-        iconWrap.appendChild(icon);
+        icon.addEventListener("error", () => icon.remove());     // event: icon failed to load
 
         const info = document.createElement("div");
         const temperature = document.createElement("p");
@@ -493,7 +513,7 @@ function initHomePage() {
         range.textContent = `High ${Math.round(data.daily.temperature_2m_max[0])}° / Low ${Math.round(data.daily.temperature_2m_min[0])}°`;
 
         info.append(temperature, line, range);
-        now.append(iconWrap, info);
+        now.append(icon, info);
 
         // Row 2: bars = temperature across the day
         const bars = document.createElement("div");
@@ -546,7 +566,7 @@ function initHomePage() {
         }
     }
 
-    // ----- Random film (ONLY films that are on the market) -----
+    // ----- Daily Mystery Roll: a random film (ONLY films that are on the market) -----
 
     // Films already suggested to this user (so we never repeat)
     function getSeenList() {
@@ -585,7 +605,7 @@ function initHomePage() {
                 for (const raw of data.data) {
                     const film = normalizeFilm(raw);
                     const isNew = !seen.includes(film.id) && !pool.some((item) => item.id === film.id);
-                    if (isAvailable(film) && isNew) {      // available films only
+                    if (isAvailable(film) && isNew) {          // available films only
                         pool.push(film);
                     }
                 }
@@ -603,7 +623,7 @@ function initHomePage() {
             seen.push(picked.id);
             localStorage.setItem("seenFilms", JSON.stringify(seen));
 
-            // The results page shows this note at the top
+            // The film page shows this note at the top
             let note = "Today's film: on the market";
             if (weatherIdeas !== null) {
                 note += fitting.length > 0
@@ -625,10 +645,7 @@ function initHomePage() {
     window.addEventListener("load", showWeather);
 }
 
-
-// ==========================================================
-// 5. RESULTS PAGE (results.html): list view + detail view
-// ==========================================================
+// 5. RESULTS PAGE (results.html): list view + film details
 function initResultsPage() {
     const params = new URLSearchParams(window.location.search);
     const filmId = params.get("film");
@@ -639,13 +656,72 @@ function initResultsPage() {
     const loaderSlot = document.getElementById("loader-slot");
     const listView = document.getElementById("list-view");
     const detailView = document.getElementById("detail");
+    const backLink = document.getElementById("back-link");
 
     function showError(text) {
         message.textContent = text;
         message.classList.add("error");
     }
 
-    // VIEW 1: list of results (featured image on every card)
+    // VIEW 1: list of results (with filters)
+
+    // ----- Filters: checkboxes inside the Filter button -----
+    const filterToggle = document.getElementById("filter-toggle");
+    const filterForm = document.getElementById("filter-form");
+    const selectedAvail = params.get("avail") ? params.get("avail").split(",") : [];
+    const selectedTypes = params.get("ftype") ? params.get("ftype").split(",") : [];
+
+    // Inside one group the ticked boxes work as "or"; the two groups work as "and"
+    function matchesAvailability(film) {
+        if (selectedAvail.length === 0) return true;
+        if (selectedAvail.includes("available") && isAvailable(film)) return true;
+        if (selectedAvail.includes("discontinued") && film.availability === 0) return true;
+        return false;
+    }
+
+    function matchesType(film) {
+        if (selectedTypes.length === 0) return true;
+        const process = getProcess(film);
+        if (selectedTypes.includes("bw") && process === "Black & white") return true;
+        if (selectedTypes.includes("colour") && process === "C-41") return true;
+        if (selectedTypes.includes("e6") && process === "E-6") return true;
+        if (selectedTypes.includes("ecn2") && process === "ECN-2") return true;
+        return false;
+    }
+
+    // Tick the boxes that are in the address, and show how many filters are on
+    for (const box of filterForm.querySelectorAll("input[type=checkbox]")) {
+        box.checked = selectedAvail.includes(box.value) || selectedTypes.includes(box.value);
+    }
+    if (selectedAvail.length + selectedTypes.length > 0) {
+        filterToggle.textContent = `Filter (${selectedAvail.length + selectedTypes.length})`;
+    }
+
+    // Event: click Filter -> open / close the options
+    filterToggle.addEventListener("click", () => filterForm.classList.toggle("hidden"));
+
+    // Event: click Apply -> reload the page with the chosen filters in the address
+    filterForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const newParams = new URLSearchParams();
+        newParams.set("type", searchType);
+        newParams.set("q", searchText);
+
+        const avail = Array.from(filterForm.querySelectorAll("input[name=avail]:checked")).map((box) => box.value);
+        const types = Array.from(filterForm.querySelectorAll("input[name=ftype]:checked")).map((box) => box.value);
+        if (avail.length > 0) newParams.set("avail", avail.join(","));
+        if (types.length > 0) newParams.set("ftype", types.join(","));
+
+        goTo(`results.html?${newParams.toString()}`);
+    });
+
+    // Event: click Clear -> reload without filters
+    document.getElementById("filter-clear").addEventListener("click", () => {
+        goTo(`results.html?type=${searchType}&q=${encodeURIComponent(searchText)}`);
+    });
+
+    // ----- Search and list -----
 
     // Build the API address for the chosen search type
     function buildSearchPath(type, text) {
@@ -685,7 +761,7 @@ function initResultsPage() {
             }
             line.append(value);
         } else {
-            line.appendChild(value);     // an element, e.g. the availability badge
+            line.appendChild(value);       // an element, e.g. the availability badge
         }
         parent.appendChild(line);
     }
@@ -710,11 +786,10 @@ function initResultsPage() {
             const link = document.createElement("a");
             link.href = `results.html?film=${encodeURIComponent(film.id)}`;
             link.textContent = film.name;
-            link.addEventListener("click", () => saveCurrentFilm(film));   // event: open details
+            link.addEventListener("click", () => saveCurrentFilm(film));      // event: open details
             title.appendChild(link);
             body.appendChild(title);
 
-            const certitude = film.reliability > 0 ? ` (certitude ${film.reliability}/4)` : "";
             addLine(body, "DX number", getDxNumber(film.dxExtract));
             addLine(body, "DX full code", film.dxFull);
             addLine(body, "Manufacturer", film.manufacturer);
@@ -733,13 +808,23 @@ function initResultsPage() {
             return;
         }
 
-        sessionStorage.setItem("lastSearch", window.location.search);   // for the Back button
+        sessionStorage.setItem("lastSearch", window.location.search);      // for the Back link
         document.title = `Results for ${searchText} - Film Finder`;
         const stopLoader = startLoader(loaderSlot);
 
         try {
             const data = await fetchApi(path, true);
-            const films = data.data.map(normalizeFilm);
+            const allFilms = data.data.map(normalizeFilm);
+
+            // The search itself found nothing -> back to the home page with an error
+            if (allFilms.length === 0) {
+                sessionStorage.setItem("searchError", `No results found for “${searchText}”. Try one or two words only.`);
+                sessionStorage.setItem("lastQuery", JSON.stringify({ type: searchType, text: searchText }));
+                goTo("index.html");
+                return;
+            }
+
+            const films = allFilms.filter((film) => matchesAvailability(film) && matchesType(film));
 
             let label = `“${searchText}”`;
             if (searchType === "dx") {
@@ -749,13 +834,11 @@ function initResultsPage() {
             }
 
             document.getElementById("result-title").textContent = `Results for ${label}.`;
-            document.getElementById("result-count").textContent = films.length === 0
-                ? "Found 0 films."
-                : `Found ${films.length} films. Showing 1–${films.length}.`;
+            document.getElementById("result-count").textContent = `Found ${films.length} matching results. Click a film to see details.`;
 
             renderFilmList(films);
             if (films.length === 0) {
-                message.textContent = "No results found. Try one or two words only.";
+                message.textContent = "No films match these filters. Open Filter and change them.";
             }
             listView.classList.remove("hidden");
         } catch (error) {
@@ -765,7 +848,9 @@ function initResultsPage() {
         }
     }
 
+    // ------------------------------------------------------
     // VIEW 2: one film
+    // ------------------------------------------------------
 
     function addInfoRow(list, label, value) {
         const row = document.createElement("div");
@@ -783,13 +868,15 @@ function initResultsPage() {
     }
 
     // ----- Sample photos (state -> render -> slide) -----
-    let photos = [];        // state: the photos to show
-    let photoIndex = 0;     // state: which photo is visible
+    let photos = [];          // state: the photos to show
+    let photoIndex = 0;       // state: which photo is visible
 
     const carousel = document.getElementById("carousel");
     const slideTrack = document.getElementById("slide-track");
     const slideCount = document.getElementById("slide-count");
     const galleryNote = document.getElementById("gallery-note");
+    const prevButton = document.getElementById("prev-button");
+    const nextButton = document.getElementById("next-button");
 
     // Show photo number "index" (the track slides sideways, smoothly)
     function moveToPhoto(index) {
@@ -797,7 +884,7 @@ function initResultsPage() {
             return;
         }
         photoIndex = (index + photos.length) % photos.length;
-        slideTrack.style.transform = `translateX(-${photoIndex * 100}%)`;
+        slideTrack.style.transform = `translateX(${-photoIndex * 100}%)`;
         slideCount.textContent = `${photoIndex + 1} / ${photos.length}`;
     }
 
@@ -815,6 +902,10 @@ function initResultsPage() {
         galleryNote.textContent = "";
         carousel.classList.remove("hidden");
 
+        // Arrows only make sense with 2 or more photos
+        prevButton.classList.toggle("hidden", photos.length < 2);
+        nextButton.classList.toggle("hidden", photos.length < 2);
+
         for (const photo of photos) {
             const slide = document.createElement("figure");
             slide.classList.add("slide");
@@ -822,9 +913,9 @@ function initResultsPage() {
             const image = document.createElement("img");
             image.src = photo.url;
             image.alt = `Sample photo from ${photo.source}`;
-            image.addEventListener("error", () => {        // event: broken photo
+            image.addEventListener("error", () => {          // event: broken photo
                 if (photo.backup && image.src !== photo.backup) {
-                    image.src = photo.backup;               // try the small version first
+                    image.src = photo.backup;                 // try the small version first
                     return;
                 }
                 photos = photos.filter((item) => item !== photo);
@@ -847,12 +938,13 @@ function initResultsPage() {
         moveToPhoto(photoIndex);
     }
 
-    // Photos from Google (needs the keys at the top of this file)
     async function searchGooglePhotos(film) {
-        const query = encodeURIComponent(`${film.name} film sample photos`);
-        const url = `https://www.googleapis.com/customsearch/v1?key=${GOOGLE_API_KEY}&cx=${GOOGLE_CX}` +
-            `&searchType=image&q=${query}&num=8&safe=active`;
-        const data = await fetchJson(url);
+        const query = encodeURIComponent(`${film.name} film`);
+
+        let data = await fetchJson(`${base}&siteSearch=lomography.com&siteSearchFilter=i`);
+        if (!data.items || data.items.length === 0) {
+            data = await fetchJson(base);
+        }
 
         return (data.items || []).map((item) => ({
             url: item.link,
@@ -907,15 +999,15 @@ function initResultsPage() {
         }
 
         if (found.length > 0) {
-            localStorage.setItem(cacheName, JSON.stringify(found));   // saves Google's daily quota
+            localStorage.setItem(cacheName, JSON.stringify(found));     // saves Google's daily quota
         }
         photos = found;
         renderPhotos();
     }
 
     // Events: previous / next photo
-    document.getElementById("prev-button").addEventListener("click", () => moveToPhoto(photoIndex - 1));
-    document.getElementById("next-button").addEventListener("click", () => moveToPhoto(photoIndex + 1));
+    prevButton.addEventListener("click", () => moveToPhoto(photoIndex - 1));
+    nextButton.addEventListener("click", () => moveToPhoto(photoIndex + 1));
 
     // Event: arrow keys change the photo too
     document.addEventListener("keydown", (event) => {
@@ -926,18 +1018,21 @@ function initResultsPage() {
         }
     });
 
-    // Event: the small "<" button goes back to the last search (or the home page)
-    document.getElementById("back-button").addEventListener("click", () => {
-        const lastSearch = sessionStorage.getItem("lastSearch");
-        goTo(lastSearch !== null ? `results.html${lastSearch}` : "index.html");
-    });
+    // ----- Film details -----
 
     // Render function for the detail view
     function renderDetail(film) {
         document.title = `${film.name} - Film Finder`;
         document.getElementById("film-title").textContent = film.name.toUpperCase();
 
-        // Note from the "Pick a film for this sky" button
+        // The Back link goes back to the last search (it keeps the filters)
+        const lastSearch = sessionStorage.getItem("lastSearch");
+        if (lastSearch !== null) {
+            backLink.href = `index.html`;
+            backLink.textContent = "< Back to Homepage";
+        }
+
+        // Note from the "Roll the canister!" button
         const pickNote = sessionStorage.getItem("pickNote");
         if (pickNote !== null) {
             const noteBox = document.getElementById("pick-note");
@@ -956,7 +1051,6 @@ function initResultsPage() {
         const years = (film.beginYear || film.endYear)
             ? `${film.beginYear || "?"} - ${film.endYear || "present"}`
             : "";
-        const certitude = film.reliability > 0 ? ` (certitude ${film.reliability}/4)` : "";
         const hasDx = film.dxExtract !== "" || film.dxFull !== "";
 
         addInfoRow(list, "Manufacturer", film.manufacturer);
@@ -974,7 +1068,7 @@ function initResultsPage() {
         availability.replaceChildren(makeStatusBadge(film));
 
         detailView.classList.remove("hidden");
-        loadPhotos(film);     // photos load in the background
+        loadPhotos(film);
     }
 
     async function showDetailPage() {
@@ -1009,7 +1103,6 @@ function initResultsPage() {
         }
     });
 }
-
 
 // 6. START THE RIGHT PAGE
 if (document.getElementById("search-form") !== null) {
