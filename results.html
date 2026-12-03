@@ -7,7 +7,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://api.allorigins.win">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
     <script src="filmfinder.js" defer></script>
@@ -16,9 +17,12 @@
 <body>
     <header class="site-header">
         <div class="container header-row">
-            <a class="logo" href="index.html">Film Finder</a>
+            <a class="logo" href="index.html">
+                <img class="logo-image logo-for-light" src="logo-brown.png" alt="Film Finder">
+                <img class="logo-image logo-for-dark" src="logo-cream.png" alt="Film Finder">
+            </a>
             <nav class="header-nav">
-                <a href="index.html">New search</a>
+                <a href="https://findmyfilmlab.com/" target="_blank" rel="noopener">Find your lab</a>
                 <button id="theme-button" class="button button-outline button-small" type="button">Light mode</button>
             </nav>
         </div>
@@ -26,62 +30,87 @@
     <div class="filmstrip" aria-hidden="true"></div>
 
     <main class="container">
-        <p id="message" role="status">Loading...</p>
+        <a id="back-link" class="back-link" href="index.html"> ↩ Back to Homepage</a>
 
-        <!-- VIEW 1: list of search results (each card: featured image on top, text below) -->
+        <div id="loader-slot"></div>
+        <p id="message" role="status"></p>
+
         <section id="list-view" class="hidden">
             <div class="panel result-bar">
                 <p id="result-title" class="bar-title"></p>
                 <p id="result-count" class="bar-count"></p>
             </div>
-            <div id="film-list"></div>
+
+            <div class="filter-area">
+                <button id="filter-toggle" class="button button-outline button-small" type="button">Filter</button>
+
+                <form id="filter-form" class="filter-panel hidden">
+                    <fieldset class="filter-group">
+                        <legend>Availability</legend>
+                        <label class="check"><input type="checkbox" name="avail" value="available"> Available</label>
+                        <label class="check"><input type="checkbox" name="avail" value="discontinued"> Discontinued</label>
+                    </fieldset>
+
+                    <fieldset class="filter-group">
+                        <legend>Film type</legend>
+                        <label class="check"><input type="checkbox" name="ftype" value="bw"> B&amp;W</label>
+                        <label class="check"><input type="checkbox" name="ftype" value="colour"> Colour (C-41)</label>
+                        <label class="check"><input type="checkbox" name="ftype" value="e6"> E-6</label>
+                        <label class="check"><input type="checkbox" name="ftype" value="ecn2"> ECN-2</label>
+                    </fieldset>
+
+                    <div class="filter-actions">
+                        <button class="button button-small" type="submit">Apply</button>
+                        <button id="filter-clear" class="button button-outline button-small" type="button">Clear</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="film-list" class="card-grid"></div>
         </section>
 
-        <!-- VIEW 2: details of one film -->
         <article id="detail" class="hidden">
-            <p><a id="back-link" class="button button-outline button-small" href="index.html">&larr; Back</a></p>
             <p id="pick-note" class="panel hidden"></p>
 
-            <!-- FEATURED IMAGE: big package picture with the film name under it -->
             <section class="feature">
-                <div id="image-box" class="image-box"></div>
-                <h1 id="film-title"></h1>
-                <p id="film-subtitle"></p>
+                <div id="image-box" class="feature-image"></div>
+
+                <div class="feature-text">
+                    <h1 id="film-title"></h1>
+                    <dl id="info-list"></dl>
+                </div>
             </section>
 
             <section class="panel">
-                <h2>Film Info</h2>
-                <dl id="info-list"></dl>
-            </section>
-
-            <section class="panel">
-                <h2>Sample Photos</h2>
+                <div class="gallery-header">
+                    <h2>SAMPLE PHOTOS</h2>
+                    <a class="button button-outline button-small" href="https://www.lomography.com/photos" target="_blank" rel="noopener">Look up on Lomography</a>
+                </div>
                 <p id="gallery-note">Searching for sample photos...</p>
-                <div id="gallery" class="gallery"></div>
+                <div id="carousel" class="carousel hidden">
+                    <button id="prev-button" class="carousel-button" type="button" aria-label="Previous photo">&lt;</button>
+                    <div class="slide-window">
+                        <div id="slide-track" class="slide-track"></div>
+                    </div>
+                    <button id="next-button" class="carousel-button" type="button" aria-label="Next photo">&gt;</button>
+                </div>
+                <p id="slide-count" class="slide-count"></p>
             </section>
 
-            <!-- Where to Buy and Where to Develop sit side by side in one row -->
-            <div class="row-two">
-                <section class="panel">
-                    <h2>Where to Buy</h2>
-                    <p id="price-note"></p>
-                    <div id="shop-links" class="link-row"></div>
-                </section>
-
-                <section class="panel">
-                    <h2>Where to Develop</h2>
-                    <p id="lab-note"></p>
-                    <div id="lab-links" class="link-row"></div>
-                </section>
-            </div>
+            <section class="panel">
+                <h2>WHERE TO DEVELOP</h2>
+                <div class="link-row">
+                    <a class="button" href="https://findmyfilmlab.com/" target="_blank" rel="noopener">Find your nearest lab</a>
+                </div>
+            </section>
         </article>
     </main>
 
     <footer class="container site-footer">
         <p>
             Film data: <a href="https://thebigfilmdatabase.merinorus.com/" target="_blank" rel="noopener">The Big Film Database</a> (CC BY-SA 4.0).
-            Film box images belong to their respective owners.
-            Local lab: <a href="https://findmyfilmlab.com/location/downtown-camera/" target="_blank" rel="noopener">Downtown Camera</a>.
+            Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> and
+            Film box and sample photos belong to their respective owners.
         </p>
     </footer>
 </body>
