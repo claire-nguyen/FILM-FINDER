@@ -981,7 +981,7 @@ function initResultsPage() {
     const prevButton = document.getElementById("prev-button");
     const nextButton = document.getElementById("next-button");
 
-    // Show photo number "index" (the track slides sideways, smoothly)
+    // Show photo number "index"
     function moveToPhoto(index) {
         if (photos.length === 0) {
             return;
@@ -1016,9 +1016,9 @@ function initResultsPage() {
             const image = document.createElement("img");
             image.src = photo.url;
             image.alt = `Sample photo from ${photo.source}`;
-            image.addEventListener("error", () => {          // event: broken photo
+            image.addEventListener("error", () => {
                 if (photo.backup && image.src !== photo.backup) {
-                    image.src = photo.backup;                 // try the small version first
+                    image.src = photo.backup;
                     return;
                 }
                 photos = photos.filter((item) => item !== photo);
@@ -1041,10 +1041,7 @@ function initResultsPage() {
         moveToPhoto(photoIndex);
     }
 
-    // Sample photos from YOUR folder (no internet needed).
-    // Put them in Samples/ and name them  <film id>-1.jpg, <film id>-2.jpg, <film id>-3.jpg ...
-    // (the film id is the text after "film=" in the address bar; the CSV "Pic" name also works,
-    //  e.g. KodakPortra400new-1.jpg). Numbers must be consecutive: 1, 2, 3 ...
+    //Sample Photos: max 10, match film ID
     function imageExists(url) {
         return new Promise((resolve) => {
             const test = new Image();
@@ -1066,7 +1063,7 @@ function initResultsPage() {
             for (let number = 1; number <= SAMPLE_MAX; number++) {
                 const url = `${SAMPLE_FOLDER}${prefix}-${number}.jpg`;
                 if (!(await imageExists(url))) {
-                    break;                                          // stop at the first missing number
+                    break;
                 }
                 found.push({ url: url, backup: "", source: "Film Finder collection", sourceUrl: url });
             }
@@ -1082,11 +1079,11 @@ function initResultsPage() {
         renderPhotos();
     }
 
-    // Events: previous / next photo
+    // Previous / next photo button
     prevButton.addEventListener("click", () => moveToPhoto(photoIndex - 1));
     nextButton.addEventListener("click", () => moveToPhoto(photoIndex + 1));
 
-    // Event: arrow keys change the photo too
+    // arrow change the photo samples
     document.addEventListener("keydown", (event) => {
         if (event.key === "ArrowLeft") {
             moveToPhoto(photoIndex - 1);
@@ -1145,7 +1142,7 @@ function initResultsPage() {
         availability.replaceChildren(makeStatusBadge(film));
 
         detailView.classList.remove("hidden");
-        loadPhotos(film);          // photos load in the background
+        loadPhotos(film);
     }
 
     async function showDetailPage() {
@@ -1170,8 +1167,6 @@ function initResultsPage() {
             stopLoader();
         }
     }
-
-    // Event: when the page is ready, show the right view
     window.addEventListener("load", () => {
         if (filmId !== null) {
             showDetailPage();
