@@ -18,10 +18,10 @@
 <body>
     <header class="site-header">
         <div class="container header-row">
-        <a class="logo" href="index.html">
-            <img class="logo-image logo-for-light" src="logo-brown.png" alt="FilmFinder">
-            <img class="logo-image logo-for-dark" src="logo-cream.png" alt="Film Finder">
-        </a>
+            <a class="logo" href="index.html">
+                <img class="logo-image logo-for-light" src="logo-brown.png" alt="Film Finder">
+                <img class="logo-image logo-for-dark" src="logo-cream.png" alt="Film Finder">
+            </a>
             <nav class="header-nav">
                 <a href="https://findmyfilmlab.com/" target="_blank" rel="noopener">Find your lab</a>
                 <button id="theme-button" class="button button-outline button-small" type="button">Light mode</button>
@@ -37,7 +37,6 @@
                 <h1>FIND YOUR FILM</h1>
                 <p class="subtitle">Search by film name, manufacturer, or DX code printed on the canister.</p>
 
-                <h2>SEARCH</h2>
                 <form id="search-form" class="search-column">
                     <select id="search-type" class="field" aria-label="Search by">
                         <option value="name">Film name</option>
@@ -49,21 +48,20 @@
 
                     <button class="button button-small" type="submit">Search</button>
                 </form>
-                <p><i class="hint" DX code: the 6-digit number next to the barcode (e.g. 013994), the 4-digit extract (e.g. 1399), or a DX number like 87-7.></i></p>
+
+                <p id="message" role="status"></p>
+                <p class="hint">DX code: the 6-digit number next to the barcode (e.g. 013994), the 4-digit extract (e.g. 1399), or a DX number like 87-7.</p>
             </div>
 
             <div class="split-right">
                 <h1>DAILY MYSTERY ROLL</h1>
-                <p> Tired of basic film rolls? Random one for today!</p>
+                <p>Tired of basic film rolls? Random one for today!</p>
                 <div id="weather-box" class="weather-box"></div>
                 <p id="weather-tip" class="weather-tip"></p>
                 <button id="random-button" class="button" type="button">Roll the canister!</button>
             </div>
         </section>
-
-        <div class="container">
-            <p id="message" role="status"></p>
-        </div>
+        
     </main>
 
     <footer class="container site-footer">
