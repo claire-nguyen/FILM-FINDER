@@ -1,15 +1,9 @@
-/* ==========================================================
-   PALETTE: Noir Chic
-   #171717 darkest | #343434 dark | #515151 medium | #8C8C8C light grey | #B6B6B6 lightest
-   Dark mode:  page #171717, panels #343434, borders #515151, text #B6B6B6, small text #8C8C8C
-   Light mode: page #B6B6B6, panels #8C8C8C, text #171717
-   ========================================================== */
-
+/*  1. Page basics  */
 body {
-    background-color: #171717;
-    color: #B6B6B6;
-    font-family: "Fira Mono", "Courier New", monospace;
-    font-size: 15px;
+    background-color: #6b4f3a;
+    color: #F9F2DA;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 16px;
     margin: 0;
 }
 
@@ -19,44 +13,42 @@ body {
     margin: 0 auto;
 }
 
-.hidden {
-    display: none;
-}
 
-
-/* Headings */
+/*  2. Headings and links  */
 h1 {
     font-size: 34px;
     margin: 0 0 12px 0;
 }
 
 h2 {
-    font-size: 20px;
+    font-size: 18px;
     margin: 0 0 14px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #EBB83F;
 }
 
 h3 {
-    font-size: 17px;
+    font-size: 18px;
     margin: 0 0 8px 0;
 }
 
 .subtitle {
-    font-size: 16px;
-    margin: 0 0 28px 0;
+    font-size: 17px;
+    margin: 0 0 24px 0;
 }
 
 a {
-    color: #B6B6B6;
+    color: #EBB83F;
 }
 
 a:hover {
-    background-color: #B6B6B6;
-    color: #171717;
+    background-color: #EBB83F;
+    color: #6b4f3a;
     text-decoration: none;
 }
 
 
-/* Header and film strip */
+/* 3. Header, logo and film strip  */
 .site-header {
     padding: 14px 0;
 }
@@ -74,89 +66,153 @@ a:hover {
     gap: 18px;
 }
 
-.logo {
-    font-size: 22px;
-    text-decoration: none;
+.logo-image {
+    display: block;
+    height: 72px;
+    width: auto;
+}
+
+.logo-for-light {
+    display: none;
+}
+
+.logo:hover {
+    background-color: transparent;
 }
 
 .filmstrip {
-    height: 14px;
-    background-color: #515151;
-    border-bottom: 6px solid #343434;
+    height: 12px;
+    background-color: #EBB83F;
+    border-bottom: 4px solid #F9F2DA;
 }
 
 
-/* Buttons */
+/*  4. Buttons  */
 .button {
     display: inline-block;
     box-sizing: border-box;
     padding: 10px 22px;
-    background-color: #B6B6B6;
-    color: #171717;
-    border: 2px solid #B6B6B6;
+    background-color: #F9F2DA;
+    color: #6b4f3a;
+    border: 2px solid #F9F2DA;
     border-radius: 999px;
-    font-family: "Fira Mono", "Courier New", monospace;
-    font-size: 15px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 16px;
     text-decoration: none;
     cursor: pointer;
 }
 
 .button:hover {
-    background-color: #171717;
-    color: #B6B6B6;
-    border: 2px solid #B6B6B6;
+    background-color: #EBB83F;
+    color: #6b4f3a;
+    border: 2px solid #EBB83F;
 }
 
 .button-outline {
-    background-color: #171717;
-    color: #B6B6B6;
-    border: 2px solid #B6B6B6;
+    background-color: #6b4f3a;
+    color: #F9F2DA;
+    border: 2px solid #F9F2DA;
 }
 
 .button-outline:hover {
-    background-color: #B6B6B6;
-    color: #171717;
-    border: 2px solid #B6B6B6;
+    background-color: #EBB83F;
+    color: #6b4f3a;
+    border: 2px solid #EBB83F;
 }
 
 .button-small {
-    padding: 6px 18px;
+    padding: 5px 16px;
     font-size: 14px;
 }
 
+/* "< Back" text link*/
+.back-link {
+    display: inline-block;
+    margin: 24px 0 14px 0;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    color: #F9F2DA;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
 
-/* Split screen (index.html) */
+.back-link:hover {
+    background-color: transparent;
+    color: #F9F2DA;
+    text-decoration: underline;
+}
+
+/* Previous / next photo arrows */
+.carousel-button {
+    padding: 0 8px;
+    background-color: transparent;
+    border: none;
+    color: #F9F2DA;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 34px;
+    cursor: pointer;
+}
+
+.carousel-button:hover {
+    color: #EBB83F;
+}
+
+
+/*  5. Home page: split screen format  */
 .split {
     display: flex;
-    min-height: 480px;
+    gap: 20px;
+    width: 90%;
+    max-width: 960px;
+    margin: 28px auto;
 }
 
 .split-left {
     box-sizing: border-box;
     width: 50%;
+    min-height: 540px;
     padding: 40px;
-    background-color: #171717;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: #F9F2DA;
+    color: #6b4f3a;
+    border: 2px solid #EBB83F;
+    border-radius: 16px;
 }
 
 .split-right {
     box-sizing: border-box;
     width: 50%;
+    min-height: 540px;
     padding: 40px;
-    background-color: #343434;
-}
-
-
-/* Panels and form fields */
-.panel {
-    box-sizing: border-box;
-    padding: 20px;
-    margin: 0 0 24px 0;
-    background-color: #343434;
-    border: 2px solid #515151;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    background-color: #6b4f3a;
+    color: #F9F2DA;
+    border: 2px solid #EBB83F;
     border-radius: 16px;
 }
 
-.search-row {
+/* the left side is cream in dark mode, so its button is dark */
+.split-left .button {
+    background-color: #6b4f3a;
+    color: #F9F2DA;
+    border: 2px solid #6b4f3a;
+}
+
+.split-left .button:hover {
+    background-color: #EBB83F;
+    color: #6b4f3a;
+    border: 2px solid #EBB83F;
+}
+
+.search-column {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -166,151 +222,348 @@ a:hover {
 .field {
     box-sizing: border-box;
     width: 100%;
+    max-width: 360px;
     padding: 6px 16px;
-    background-color: #171717;
-    color: #B6B6B6;
-    border: 2px solid #8C8C8C;
+    background-color: #F9F2DA;
+    color: #6b4f3a;
+    border: 2px solid #6b4f3a;
     border-radius: 999px;
-    font-family: "Fira Mono", "Courier New", monospace;
+    font-family: "Playfair Display", Georgia, serif;
     font-size: 14px;
 }
 
 .hint {
     font-size: 13px;
-    color: #8C8C8C;
     margin: 12px 0 0 0;
 }
 
-#weather-text {
-    margin: 0 0 6px 0;
+
+/*  6. Mystery Weather Roll  */
+.weather-box {
+    margin: 0 0 8px 0;
 }
 
-#weather-tip {
+.weather-now {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 12px 0;
+}
+
+.weather-icon {
+    width: 64px;
+    height: 64px;
+}
+
+.temp {
+    font-size: 44px;
+    margin: 0;
+}
+
+.weather-line {
+    margin: 0;
+}
+
+.day-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    height: 120px;
+    margin: 0 0 8px 0;
+}
+
+.bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 12px;
+}
+
+.bar {
+    width: 22px;
+    margin: 2px 0;
+    background-color: #EBB83F;
+    border-radius: 6px 6px 0 0;
+}
+
+.weather-tip {
     margin: 0 0 16px 0;
-}
-
-#message {
-    min-height: 24px;
-    margin: 16px 0 0 0;
-}
-
-.error {
-    box-sizing: border-box;
-    padding: 8px 16px;
-    border: 2px solid #B6B6B6;
-    border-radius: 12px;
 }
 
 .tag {
     display: inline-block;
     padding: 2px 14px;
-    background-color: #B6B6B6;
-    color: #171717;
+    background-color: #EBB83F;
+    color: #6b4f3a;
     border-radius: 999px;
+    font-size: 14px;
 }
 
 
-/* Label */
+/*  7. Loading animation: film rolling out of the canister  */
+.loader {
+    margin: 18px 0 18px 0;
+}
+
+.loader-row {
+    display: flex;
+    align-items: center;
+}
+
+.canister {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 64px;
+    height: 48px;
+    padding: 0 10px;
+    background-color: #F9F2DA;
+    color: #6b4f3a;
+    border: 3px solid #EBB83F;
+    border-radius: 10px 4px 4px 10px;
+    font-size: 12px;
+}
+
+.strip-track {
+    width: 100%;
+    height: 44px;
+}
+
+.strip-window {
+    width: 0%;
+    height: 44px;
+    overflow: hidden;
+    transition: width 0.3s linear;
+}
+
+.strip {
+    box-sizing: border-box;
+    display: flex;
+    gap: 6px;
+    width: 2400px;
+    height: 44px;
+    padding: 4px 6px;
+    background-color: #EBB83F;
+    border-top: 8px dotted #6b4f3a;
+    border-bottom: 8px dotted #6b4f3a;
+}
+
+.frame {
+    width: 34px;
+    height: 100%;
+    background-color: #6b4f3a;
+    border-radius: 2px;
+}
+
+.loader-text {
+    margin: 10px 0 0 0;
+    text-align: center;
+}
+
+
+/* 8. Messages, panels, labels */
+#message {
+    margin: 16px 0;
+}
+
+#message:empty {
+    display: none;
+}
+
+.error {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 16px;
+    color: #FF6B57;
+    border: 2px solid #FF6B57;
+    border-radius: 12px;
+    overflow-wrap: break-word;
+}
+
+/* the error box inside the left (cream) half needs a darker red */
+.split-left .error {
+    color: #C0392B;
+    border: 2px solid #C0392B;
+}
+
+.panel {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 20px;
+    margin: 0 0 24px 0;
+    border: 2px solid #EBB83F;
+    border-radius: 16px;
+}
+
+.link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 .status {
     display: inline-block;
     padding: 0 12px;
-    border: 2px solid #B6B6B6;
+    border: 2px solid #EBB83F;
     border-radius: 999px;
 }
 
 .status-on {
-    background-color: #B6B6B6;
-    color: #171717;
+    background-color: #EBB83F;
+    color: #6b4f3a;
 }
 
 
-/* Results list: each card has the featured image on top */
+/* 9. Results page: bar, filter, cards */
 .result-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    gap: 8px 24px;
-    margin: 0 0 20px 0;
+    align-items: baseline;
+    gap: 6px 20px;
 }
 
 .bar-title {
     margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .bar-count {
     margin: 0;
+    overflow-wrap: anywhere;
 }
 
-#film-list {
+/* Filter button + the checkbox panel that opens under it */
+.filter-area {
+    margin: 0 0 20px 0;
+}
+
+.filter-panel {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 20px;
-}
-
-.result-card {
+    gap: 16px 40px;
     box-sizing: border-box;
-    width: 460px;
-    max-width: 100%;
-    padding: 20px;
-    background-color: #343434;
-    border: 2px solid #515151;
+    margin: 12px 0 0 0;
+    padding: 18px 20px;
+    border: 2px solid #EBB83F;
     border-radius: 16px;
 }
 
-.result-image {
+.filter-group {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.filter-group legend {
+    padding: 0 0 8px 0;
+    color: #EBB83F;
+}
+
+.check {
+    display: block;
+    margin: 0 0 6px 0;
+    cursor: pointer;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.film-card {
     box-sizing: border-box;
-    padding: 12px;
-    margin: 0 0 16px 0;
-    background-color: #171717;
-    border-radius: 12px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 2px solid #EBB83F;
+    border-radius: 16px;
+}
+
+/* film packaging background*/
+.card-image {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 220px;
+    padding: 14px;
+    object-fit: contain;
+    background-color: #FFFFFF;
+}
+
+.card-noimage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 220px;
+    padding: 14px;
+    background-color: #FFFFFF;
+    color: #6b4f3a;
+    text-align: center;
+}
+
+.card-body {
+    padding: 16px;
+    flex: 1;
+}
+
+/* film name*/
+.film-card h3 a {
+    font-weight: 700;
+    color: #EBB83F;
+    text-decoration: none;
+    overflow-wrap: break-word;
+}
+
+.film-card h3 a:hover {
+    background-color: transparent;
+    color: #EBB83F;
+    text-decoration: underline;
 }
 
 .line {
     margin: 0 0 4px 0;
-}
-
-.pack-img {
-    display: block;
-    width: 220px;
-    max-width: 100%;
-    height: auto;
-    margin: 0 auto;
-    border-radius: 8px;
+    font-size: 14px;
 }
 
 
-/* Detail View: featured image */
+/* 10. Film details page */
 .feature {
-    box-sizing: border-box;
-    padding: 30px 20px;
-    margin: 0 0 24px 0;
-    text-align: center;
-    background-color: #343434;
-    border: 2px solid #515151;
-    border-radius: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    margin: 0 0 28px 0;
 }
 
-.feature h1 {
-    margin: 20px 0 8px 0;
-}
-
-#film-subtitle {
-    margin: 0;
-}
-
-.image-box {
-    width: 360px;
+.feature-image {
+    width: 440px;
     max-width: 100%;
-    margin: 0 auto;
 }
 
 .package-img {
     display: block;
+    box-sizing: border-box;
     width: 100%;
-    height: auto;
-    border-radius: 12px;
+    height: 520px;
+    padding: 20px;
+    object-fit: contain;
+    background-color: #FFFFFF;
+    border: 2px solid #EBB83F;
+    border-radius: 16px;
 }
 
 .no-image {
@@ -318,12 +571,20 @@ a:hover {
     justify-content: center;
     align-items: center;
     box-sizing: border-box;
-    min-height: 280px;
+    width: 100%;
+    height: 520px;
     padding: 16px;
     text-align: center;
-    background-color: #171717;
-    border: 2px solid #515151;
-    border-radius: 12px;
+    background-color: #EBB83F;
+    color: #6b4f3a;
+    border: 2px solid #EBB83F;
+    border-radius: 16px;
+}
+
+.feature-text {
+    flex: 1;
+    min-width: 280px;
+    max-width: 100%;
 }
 
 dl {
@@ -333,181 +594,246 @@ dl {
 .info-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    padding: 10px 0;
-    border-bottom: 1px solid #515151;
+    gap: 2px 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid #EBB83F;
 }
 
 dt {
-    width: 170px;
+    width: 150px;
+    color: #EBB83F;
 }
 
 dd {
-    width: 330px;
-    max-width: 100%;
+    flex: 1;
+    min-width: 180px;
     margin: 0;
 }
 
-.link-row {
+/* sample photos */
+.gallery-header {
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
     gap: 10px;
-    margin: 10px 0 0 0;
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #EBB83F;
 }
 
-.row-two {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
-    margin: 0 0 24px 0;
-}
-
-.row-two .panel {
-    width: 456px;
-    max-width: 100%;
+.gallery-header h2 {
     margin: 0;
+    padding: 0;
+    border: none;
 }
 
-.gallery {
+.carousel {
     display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
 }
 
-.gallery figure {
-    margin: 0;
-}
-
-.gallery img {
-    display: block;
-    height: 170px;
-    width: auto;
-    max-width: 100%;
-    border: 2px solid #515151;
+.slide-window {
+    width: 100%;
+    max-width: 640px;
+    overflow: hidden;
     border-radius: 12px;
 }
 
-.gallery figcaption {
+.slide-track {
+    display: flex;
+    transition: transform 0.5s ease;
+}
+
+.slide {
+    box-sizing: border-box;
+    min-width: 100%;
+    margin: 0;
+}
+
+.slide img {
+    display: block;
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.slide-source {
     font-size: 12px;
-    margin: 4px 0 0 0;
+    margin: 6px 0 0 0;
+}
+
+.slide-count {
+    font-size: 13px;
+    text-align: center;
+    margin: 10px 0 0 0;
 }
 
 
-/* Footer */
+/* 11. Footer */
 .site-footer {
     font-size: 13px;
-    color: #8C8C8C;
-    margin: 50px auto 30px auto;
+    margin: 40px auto 30px auto;
 }
 
 
-/* LIGHT MODE */
+/*12. LIGHT MODE*/
 .light {
-    background-color: #B6B6B6;
-    color: #171717;
+    background-color: #F9F2DA;
+    color: #6b4f3a;
 }
 
 .light a {
-    color: #171717;
+    color: #6b4f3a;
 }
 
-.light a:hover {
-    background-color: #171717;
-    color: #B6B6B6;
+.light .logo-for-light {
+    display: block;
+}
+
+.light .logo-for-dark {
+    display: none;
 }
 
 .light .filmstrip {
-    background-color: #515151;
-    border-bottom: 6px solid #8C8C8C;
+    background-color: #EBB83F;
+    border-bottom: 4px solid #6b4f3a;
 }
 
 .light .button {
-    background-color: #171717;
-    color: #B6B6B6;
-    border: 2px solid #171717;
+    background-color: #6b4f3a;
+    color: #F9F2DA;
+    border: 2px solid #6b4f3a;
 }
 
 .light .button:hover {
-    background-color: #B6B6B6;
-    color: #171717;
-    border: 2px solid #171717;
+    background-color: #EBB83F;
+    color: #6b4f3a;
+    border: 2px solid #EBB83F;
 }
 
 .light .button-outline {
-    background-color: #B6B6B6;
-    color: #171717;
-    border: 2px solid #171717;
+    background-color: #F9F2DA;
+    color: #6b4f3a;
+    border: 2px solid #6b4f3a;
 }
 
 .light .button-outline:hover {
-    background-color: #171717;
-    color: #B6B6B6;
-    border: 2px solid #171717;
+    background-color: #EBB83F;
+    color: #6b4f3a;
+    border: 2px solid #EBB83F;
+}
+
+.light .back-link {
+    background-color: transparent;
+    border: none;
+    color: #6b4f3a;
+}
+
+.light .back-link:hover {
+    background-color: transparent;
+    color: #6b4f3a;
+    text-decoration: underline;
+}
+
+.light .carousel-button {
+    background-color: transparent;
+    border: none;
+    color: #6b4f3a;
+}
+
+.light .carousel-button:hover {
+    color: #EBB83F;
 }
 
 .light .split-left {
-    background-color: #B6B6B6;
+    background-color: #6b4f3a;
+    color: #F9F2DA;
 }
 
 .light .split-right {
-    background-color: #8C8C8C;
+    background-color: #F9F2DA;
+    color: #6b4f3a;
 }
 
-.light .panel {
-    background-color: #8C8C8C;
+.light .split-left .button {
+    background-color: #F9F2DA;
+    color: #6b4f3a;
+    border: 2px solid #F9F2DA;
+}
+
+.light .split-left .button:hover {
+    background-color: #EBB83F;
+    color: #6b4f3a;
+    border: 2px solid #EBB83F;
 }
 
 .light .field {
-    background-color: #B6B6B6;
-    color: #171717;
-    border: 2px solid #171717;
+    background-color: #6b4f3a;
+    color: #F9F2DA;
+    border: 2px solid #F9F2DA;
 }
 
-.light .hint {
-    color: #343434;
+.light .canister {
+    background-color: #6b4f3a;
+    color: #F9F2DA;
 }
 
 .light .error {
-    border: 2px solid #171717;
+    color: #C0392B;
+    border: 2px solid #C0392B;
 }
 
-.light .tag {
-    background-color: #171717;
-    color: #B6B6B6;
+.light .split-left .error {
+    color: #FF6B57;
+    border: 2px solid #FF6B57;
 }
 
-.light .status {
-    border: 2px solid #171717;
+.light .film-card h3 a {
+    color: #6b4f3a;
 }
 
-.light .status-on {
-    background-color: #171717;
-    color: #B6B6B6;
+.light .film-card h3 a:hover {
+    background-color: transparent;
+    color: #6b4f3a;
+    text-decoration: underline;
 }
 
-.light .result-card {
-    background-color: #8C8C8C;
+.light .filter-group legend {
+    color: #6b4f3a;
 }
 
-.light .result-image {
-    background-color: #B6B6B6;
+.light dt {
+    color: #6b4f3a;
 }
 
-.light .feature {
-    background-color: #8C8C8C;
+
+/* 13. HIDDEN Display*/
+.hidden {
+    display: none;
 }
 
-.light .no-image {
-    background-color: #B6B6B6;
-    border: 2px solid #171717;
-}
+@media (max-width: 820px) {
+    .split {
+        flex-direction: column;
+    }
 
-.light .info-row {
-    border-bottom: 1px solid #343434;
-}
+    .split-left {
+        width: 100%;
+        min-height: 0;
+    }
 
-.light .site-footer {
-    color: #343434;
+    .split-right {
+        width: 100%;
+        min-height: 0;
+    }
+
+    .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 600px) {
@@ -520,18 +846,28 @@ dd {
         align-items: flex-start;
     }
 
-    .split {
-        flex-direction: column;
-    }
-
     .split-left {
-        width: 100%;
         padding: 24px;
     }
 
     .split-right {
-        width: 100%;
         padding: 24px;
+    }
+
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .package-img {
+        height: 360px;
+    }
+
+    .no-image {
+        height: 360px;
+    }
+
+    .slide img {
+        height: 240px;
     }
 
     dt {
