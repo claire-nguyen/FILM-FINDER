@@ -8,7 +8,7 @@ const PROXIES = [
     "https://api.codetabs.com/v1/proxy?quest="
 ];
 
-const LOAD_LIMIT_MS = 10000;
+const LOAD_LIMIT_MS = 12000;
 
 //SEARCH API
 const SERPER_API_KEY = "";
@@ -104,7 +104,7 @@ async function fetchApi(path, useCache, deadline) {
 
         const fullUrl = proxy === "" ? url : proxy + encodeURIComponent(url);
         try {
-            const response = await fetchWithTimeout(fullUrl, Math.min(4500, timeLeft));
+            const response = await fetchWithTimeout(fullUrl, Math.min(5000, timeLeft));
             if (response.status === 429) {
                 throw new Error("too many requests, please wait 30 seconds");
             }
