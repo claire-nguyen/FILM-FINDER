@@ -13,7 +13,7 @@ const LOAD_LIMIT_MS = 4500;
 //    A file named exactly like the film also works:  Kodak Portra 400 new.jpg
 // 3. Nothing else to do: the site looks in the folder automatically and uses the
 //    database picture when your file does not exist.
-const LOCAL_IMAGE_FOLDER = "images/";
+const LOCAL_IMAGE_FOLDER = "Images/";
 const LOCAL_IMAGE_EXTENSIONS = [".jpg"];
 
 // Common film speeds (ISO). Used to read the speed from a film name like "Portra 400".
