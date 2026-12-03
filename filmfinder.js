@@ -3,7 +3,6 @@ const CSV_FILE = "film_database.csv";
 
 const PICTURE_BASE = "https://thebigfilmdatabase.merinorus.com/pictures/";
 
-// Weather / photo requests must finish within this many milliseconds
 const LOAD_LIMIT_MS = 4500;
 
 // ADD MORE FILM PICTURES INSTRUCTION
@@ -13,13 +12,17 @@ const LOAD_LIMIT_MS = 4500;
 //    A file named exactly like the film also works:  Kodak Portra 400 new.jpg
 // 3. Nothing else to do: the site looks in the folder automatically and uses the
 //    database picture when your file does not exist.
-const LOCAL_IMAGE_FOLDER = "Images/";
+const LOCAL_IMAGE_FOLDER = "Images/"; 
 const LOCAL_IMAGE_EXTENSIONS = [".jpg"];
 
-// Common film speeds (ISO). Used to read the speed from a film name like "Portra 400".
+// Sample photos folder
+const SAMPLE_FOLDER = "Samples/";
+const SAMPLE_MAX = 10;
+
+// Common film speeds (ISO).
 const ISO_VALUES = [25, 50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1600, 3200];
 
-// 2. LIGHT / DARK MODE (both pages)
+// 2. LIGHT / DARK MODE
 const themeButton = document.getElementById("theme-button");
 
 function applyTheme(theme) {
@@ -45,12 +48,12 @@ applyTheme(localStorage.getItem("theme") || "dark");
 
 // ----- 3a. Network -----
 
-// Go to another page (a function, so it is easy to test)
+// Go to another page
 function goTo(url) {
     window.location.href = url;
 }
 
-// fetch() that gives up after some milliseconds (keeps loading under 5 seconds)
+// fetch() that gives up after some milliseconds
 async function fetchWithTimeout(url, milliseconds) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), milliseconds);
@@ -72,7 +75,7 @@ async function fetchJson(url) {
 
 // ----- Local film database (film_database.csv) -----
 
-// Small CSV reader: handles ; separators, "quoted ; fields" and "" inside quotes
+// CSV reader: handles ; separators, "quoted ; fields" and "" inside quotes
 function parseCsv(text, delimiter) {
     const rows = [];
     let row = [];
@@ -118,7 +121,7 @@ function parseCsv(text, delimiter) {
     return rows;
 }
 
-// lower case, no accents: "Fujifilm Velvia" == "fujifilm velvia"
+// text input 
 function simplify(text) {
     return String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
@@ -141,7 +144,7 @@ function loadFilmTable() {
             })
             .then((text) => {
                 const rows = parseCsv(text, ";");
-                rows.shift();                      // header line
+                rows.shift();
                 const usedSlugs = new Set();
                 const films = [];
 
@@ -180,7 +183,7 @@ function loadFilmTable() {
                 return films;
             })
             .catch((error) => {
-                filmTablePromise = null;           // allow a retry
+                filmTablePromise = null;
                 throw error;
             });
     }
@@ -394,17 +397,16 @@ function openFilmPage(film) {
 // ----- 3d. Film pictures: your own file first, then the database picture -----
 function getImageCandidates(film) {
     const candidates = [];
-    for (const name of [film.id, film.name]) {
-        for (const extension of LOCAL_IMAGE_EXTENSIONS) {
-            const path = `${LOCAL_IMAGE_FOLDER}${encodeURIComponent(name)}${extension}`;
-            if (!candidates.includes(path)) {
-                candidates.push(path);
-            }
-        }
+    const fileName = film.image === "" ? "" : film.image.split("/").pop();
+
+    // 1. your own file in images/ (named like the Pic column, or like the film's url name)
+    if (fileName !== "") {
+        candidates.push(`${LOCAL_IMAGE_FOLDER}${fileName}`);
     }
+    candidates.push(`${LOCAL_IMAGE_FOLDER}${encodeURIComponent(film.id)}.jpg`);
+
+    // 2. the picture on the database website
     if (film.image !== "") {
-        const fileName = film.image.split("/").pop();
-        candidates.push(`${LOCAL_IMAGE_FOLDER}${fileName}`);      // images/<Pic from the CSV>
         candidates.push(film.image);
     }
     return candidates;
@@ -1050,47 +1052,44 @@ function initResultsPage() {
         moveToPhoto(photoIndex);
     }
 
-    // Photos from Wikimedia Commons (no key needed)
-    async function searchCommonsPhotos(film) {
-        const query = encodeURIComponent(film.name);
-        const url = "https://commons.wikimedia.org/w/api.php?action=query&generator=search" +
-            `&gsrsearch=${query}&gsrnamespace=6&gsrlimit=8&prop=imageinfo` +
-            "&iiprop=url&iiurlwidth=800&format=json&origin=*";
-        const data = await fetchJson(url);
-        const pages = data.query ? Object.values(data.query.pages) : [];
-        const found = [];
+    // Sample photos from YOUR folder (no internet needed).
+    // Put them in Samples/ and name them  <film id>-1.jpg, <film id>-2.jpg, <film id>-3.jpg ...
+    // (the film id is the text after "film=" in the address bar; the CSV "Pic" name also works,
+    //  e.g. KodakPortra400new-1.jpg). Numbers must be consecutive: 1, 2, 3 ...
+    function imageExists(url) {
+        return new Promise((resolve) => {
+            const test = new Image();
+            test.onload = () => resolve(true);
+            test.onerror = () => resolve(false);
+            test.src = url;
+        });
+    }
 
-        for (const page of pages) {
-            const info = page.imageinfo ? page.imageinfo[0] : null;
-            if (info && /\.(jpe?g|png)$/i.test(page.title)) {
-                found.push({ url: info.thumburl, backup: "", source: "Wikimedia Commons", sourceUrl: info.descriptionurl });
+    async function findLocalPhotos(film) {
+        const prefixes = [film.id];
+        if (film.image !== "") {
+            const fileName = film.image.split("/").pop();
+            prefixes.push(fileName.replace(/\.[^.]+$/, ""));          // Pic name without .jpg
+        }
+
+        for (const prefix of prefixes) {
+            const found = [];
+            for (let number = 1; number <= SAMPLE_MAX; number++) {
+                const url = `${SAMPLE_FOLDER}${prefix}-${number}.jpg`;
+                if (!(await imageExists(url))) {
+                    break;                                          // stop at the first missing number
+                }
+                found.push({ url: url, backup: "", source: "Film Finder collection", sourceUrl: url });
+            }
+            if (found.length > 0) {
+                return found;
             }
         }
-        return found;
+        return [];
     }
 
     async function loadPhotos(film) {
-        const cacheName = `photos:${film.id}`;
-        const cached = localStorage.getItem(cacheName);
-        if (cached !== null) {
-            photos = JSON.parse(cached);
-            renderPhotos();
-            return;
-        }
-
-        let found = [];
-        if (found.length === 0) {
-            try {
-                found = await searchCommonsPhotos(film);
-            } catch (error) {
-                found = [];
-            }
-        }
-
-        if (found.length > 0) {
-            localStorage.setItem(cacheName, JSON.stringify(found));     // saves Google's daily quota
-        }
-        photos = found;
+        photos = await findLocalPhotos(film);
         renderPhotos();
     }
 
