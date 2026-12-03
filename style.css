@@ -1,5 +1,6 @@
+/*  1. Page basics  */
 body {
-    background-color: #34170D;
+    background-color: #6b4f3a;
     color: #F9F2DA;
     font-family: "Playfair Display", Georgia, serif;
     font-size: 16px;
@@ -12,12 +13,8 @@ body {
     margin: 0 auto;
 }
 
-.hidden {
-    display: none;
-}
 
-
-/* ---------- Headings and links ---------- */
+/*  2. Headings and links  */
 h1 {
     font-size: 34px;
     margin: 0 0 12px 0;
@@ -46,12 +43,12 @@ a {
 
 a:hover {
     background-color: #EBB83F;
-    color: #34170D;
+    color: #6b4f3a;
     text-decoration: none;
 }
 
 
-/* ---------- Header and film strip ---------- */
+/* 3. Header, logo and film strip  */
 .site-header {
     padding: 14px 0;
 }
@@ -69,11 +66,6 @@ a:hover {
     gap: 18px;
 }
 
-.logo {
-    font-size: 24px;
-    text-decoration: none;
-}
-
 .logo-image {
     display: block;
     height: 72px;
@@ -88,14 +80,6 @@ a:hover {
     background-color: transparent;
 }
 
-.light .logo-for-light {
-    display: block;
-}
-
-.light .logo-for-dark {
-    display: none;
-}
-
 .filmstrip {
     height: 12px;
     background-color: #EBB83F;
@@ -103,13 +87,13 @@ a:hover {
 }
 
 
-/* ---------- Buttons: rounded + colour change on hover ---------- */
+/*  4. Buttons  */
 .button {
     display: inline-block;
     box-sizing: border-box;
     padding: 10px 22px;
     background-color: #F9F2DA;
-    color: #34170D;
+    color: #6b4f3a;
     border: 2px solid #F9F2DA;
     border-radius: 999px;
     font-family: "Playfair Display", Georgia, serif;
@@ -120,19 +104,19 @@ a:hover {
 
 .button:hover {
     background-color: #EBB83F;
-    color: #34170D;
+    color: #6b4f3a;
     border: 2px solid #EBB83F;
 }
 
 .button-outline {
-    background-color: #34170D;
+    background-color: #6b4f3a;
     color: #F9F2DA;
     border: 2px solid #F9F2DA;
 }
 
 .button-outline:hover {
     background-color: #EBB83F;
-    color: #34170D;
+    color: #6b4f3a;
     border: 2px solid #EBB83F;
 }
 
@@ -141,8 +125,43 @@ a:hover {
     font-size: 14px;
 }
 
+/* "< Back" text link*/
+.back-link {
+    display: inline-block;
+    margin: 24px 0 14px 0;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    color: #F9F2DA;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
 
-/* ---------- Split screen (index.html) ---------- */
+.back-link:hover {
+    background-color: transparent;
+    color: #F9F2DA;
+    text-decoration: underline;
+}
+
+/* Previous / next photo arrows */
+.carousel-button {
+    padding: 0 8px;
+    background-color: transparent;
+    border: none;
+    color: #F9F2DA;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 34px;
+    cursor: pointer;
+}
+
+.carousel-button:hover {
+    color: #EBB83F;
+}
+
+
+/*  5. Home page: split screen format  */
 .split {
     display: flex;
     gap: 20px;
@@ -157,12 +176,12 @@ a:hover {
     min-height: 540px;
     padding: 40px;
     display: flex;
-    border: 2px solid #EBB83F;
-    border-radius: 16px;
     flex-direction: column;
     justify-content: center;
     background-color: #F9F2DA;
-    color: #34170D;
+    color: #6b4f3a;
+    border: 2px solid #EBB83F;
+    border-radius: 16px;
 }
 
 .split-right {
@@ -171,25 +190,25 @@ a:hover {
     min-height: 540px;
     padding: 40px;
     display: flex;
-    border: 2px solid #EBB83F;
-    border-radius: 16px;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    background-color: #34170D;
+    background-color: #6b4f3a;
     color: #F9F2DA;
+    border: 2px solid #EBB83F;
+    border-radius: 16px;
 }
 
-/* the left side is cream in dark mode, so its controls are dark */
+/* the left side is cream in dark mode, so its button is dark */
 .split-left .button {
-    background-color: #34170D;
+    background-color: #6b4f3a;
     color: #F9F2DA;
-    border: 2px solid #34170D;
+    border: 2px solid #6b4f3a;
 }
 
 .split-left .button:hover {
     background-color: #EBB83F;
-    color: #34170D;
+    color: #6b4f3a;
     border: 2px solid #EBB83F;
 }
 
@@ -206,8 +225,8 @@ a:hover {
     max-width: 360px;
     padding: 6px 16px;
     background-color: #F9F2DA;
-    color: #34170D;
-    border: 2px solid #34170D;
+    color: #6b4f3a;
+    border: 2px solid #6b4f3a;
     border-radius: 999px;
     font-family: "Playfair Display", Georgia, serif;
     font-size: 14px;
@@ -219,7 +238,7 @@ a:hover {
 }
 
 
-/* RANDOM BOX */
+/*  6. Mystery Weather Roll  */
 .weather-box {
     margin: 0 0 8px 0;
 }
@@ -229,17 +248,6 @@ a:hover {
     align-items: center;
     gap: 16px;
     margin: 0 0 12px 0;
-}
-
-.icon-wrap {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 84px;
-    height: 84px;
-    background-color: #34170D;
-    border: 2px solid #EBB83F;
-    border-radius: 50%;
 }
 
 .weather-icon {
@@ -287,15 +295,15 @@ a:hover {
     display: inline-block;
     padding: 2px 14px;
     background-color: #EBB83F;
-    color: #34170D;
+    color: #6b4f3a;
     border-radius: 999px;
     font-size: 14px;
 }
 
 
-/* ---------- Loading animation: film rolling out of the canister ---------- */
+/*  7. Loading animation: film rolling out of the canister  */
 .loader {
-    margin: 12px 0 18px 0;
+    margin: 18px 0 18px 0;
 }
 
 .loader-row {
@@ -308,19 +316,20 @@ a:hover {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 64px;
+    min-width: 64px;
     height: 48px;
+    padding: 0 10px;
     background-color: #F9F2DA;
-    color: #34170D;
+    color: #6b4f3a;
     border: 3px solid #EBB83F;
     border-radius: 10px 4px 4px 10px;
     font-size: 12px;
-    min-width: 64px;
 }
 
 .strip-track {
     width: 100%;
-    height: 44px;}
+    height: 44px;
+}
 
 .strip-window {
     width: 0%;
@@ -337,14 +346,14 @@ a:hover {
     height: 44px;
     padding: 4px 6px;
     background-color: #EBB83F;
-    border-top: 8px dotted #34170D;
-    border-bottom: 8px dotted #34170D;
+    border-top: 8px dotted #6b4f3a;
+    border-bottom: 8px dotted #6b4f3a;
 }
 
 .frame {
     width: 34px;
     height: 100%;
-    background-color: #34170D;
+    background-color: #6b4f3a;
     border-radius: 2px;
 }
 
@@ -354,24 +363,34 @@ a:hover {
 }
 
 
-/* ---------- Messages ---------- */
+/* 8. Messages, panels, labels */
 #message {
-    min-height: 24px;
     margin: 16px 0;
+}
+
+#message:empty {
+    display: none;
 }
 
 .error {
     box-sizing: border-box;
-    padding: 8px 16px;
+    width: 100%;
+    padding: 10px 16px;
     color: #FF6B57;
     border: 2px solid #FF6B57;
     border-radius: 12px;
+    overflow-wrap: break-word;
 }
 
+/* the error box inside the left (cream) half needs a darker red */
+.split-left .error {
+    color: #C0392B;
+    border: 2px solid #C0392B;
+}
 
-/* ---------- Panels ---------- */
 .panel {
     box-sizing: border-box;
+    width: 100%;
     padding: 20px;
     margin: 0 0 24px 0;
     border: 2px solid #EBB83F;
@@ -384,8 +403,6 @@ a:hover {
     gap: 10px;
 }
 
-
-/* ---------- Availability label ---------- */
 .status {
     display: inline-block;
     padding: 0 12px;
@@ -395,61 +412,127 @@ a:hover {
 
 .status-on {
     background-color: #EBB83F;
-    color: #34170D;
+    color: #6b4f3a;
 }
 
 
-/* ---------- Results list: featured image on every card ---------- */
+/* 9. Results page: bar, filter, cards */
 .result-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    gap: 8px 24px;
+    align-items: baseline;
+    gap: 6px 20px;
 }
 
 .bar-title {
     margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .bar-count {
     margin: 0;
+    overflow-wrap: anywhere;
 }
 
-.card-grid {
+/* Filter button + the checkbox panel that opens under it */
+.filter-area {
+    margin: 0 0 20px 0;
+}
+
+.filter-panel {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
-}
-
-.film-card {
+    gap: 16px 40px;
     box-sizing: border-box;
-    width: 300px;
+    margin: 12px 0 0 0;
+    padding: 18px 20px;
     border: 2px solid #EBB83F;
     border-radius: 16px;
 }
 
+.filter-group {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.filter-group legend {
+    padding: 0 0 8px 0;
+    color: #EBB83F;
+}
+
+.check {
+    display: block;
+    margin: 0 0 6px 0;
+    cursor: pointer;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.film-card {
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 2px solid #EBB83F;
+    border-radius: 16px;
+}
+
+/* film packaging background*/
 .card-image {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     height: 220px;
+    padding: 14px;
     object-fit: contain;
-    background-color: #F9F2DA;
-    border-radius: 13px 13px 0 0;
+    background-color: #FFFFFF;
 }
 
 .card-noimage {
     display: flex;
     justify-content: center;
     align-items: center;
+    box-sizing: border-box;
+    width: 100%;
     height: 220px;
-    background-color: #F9F2DA;
-    color: #34170D;
-    border-radius: 13px 13px 0 0;
+    padding: 14px;
+    background-color: #FFFFFF;
+    color: #6b4f3a;
+    text-align: center;
 }
 
 .card-body {
     padding: 16px;
+    flex: 1;
+}
+
+/* film name*/
+.film-card h3 a {
+    font-weight: 700;
+    color: #EBB83F;
+    text-decoration: none;
+    overflow-wrap: break-word;
+}
+
+.film-card h3 a:hover {
+    background-color: transparent;
+    color: #EBB83F;
+    text-decoration: underline;
 }
 
 .line {
@@ -458,7 +541,7 @@ a:hover {
 }
 
 
-/* ---------- Film details: featured image ---------- */
+/* 10. Film details page */
 .feature {
     display: flex;
     flex-wrap: wrap;
@@ -473,10 +556,12 @@ a:hover {
 
 .package-img {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     height: 520px;
+    padding: 20px;
     object-fit: contain;
-    background-color: #F9F2DA;
+    background-color: #FFFFFF;
     border: 2px solid #EBB83F;
     border-radius: 16px;
 }
@@ -486,22 +571,20 @@ a:hover {
     justify-content: center;
     align-items: center;
     box-sizing: border-box;
+    width: 100%;
     height: 520px;
     padding: 16px;
     text-align: center;
-    background-color: #F9F2DA;
-    color: #34170D;
+    background-color: #EBB83F;
+    color: #6b4f3a;
     border: 2px solid #EBB83F;
     border-radius: 16px;
 }
 
 .feature-text {
-    width: 460px;
+    flex: 1;
+    min-width: 280px;
     max-width: 100%;
-}
-
-.feature-text h1 {
-    margin: 14px 0 16px 0;
 }
 
 dl {
@@ -522,13 +605,29 @@ dt {
 }
 
 dd {
-    width: 280px;
-    max-width: 100%;
+    flex: 1;
+    min-width: 180px;
     margin: 0;
 }
 
+/* sample photos */
+.gallery-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #EBB83F;
+}
 
-/* ---------- Sample photos: one photo at a time, slides smoothly ---------- */
+.gallery-header h2 {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
 .carousel {
     display: flex;
     align-items: center;
@@ -574,85 +673,112 @@ dd {
 }
 
 
-/* ---------- Footer ---------- */
+/* 11. Footer */
 .site-footer {
     font-size: 13px;
     margin: 40px auto 30px auto;
 }
 
 
-/* ==========================================================
-   LIGHT MODE - the opposite of dark mode
-   (JavaScript adds the class "light" to <body>)
-   ========================================================== */
+/*12. LIGHT MODE*/
 .light {
     background-color: #F9F2DA;
-    color: #34170D;
+    color: #6b4f3a;
 }
 
 .light a {
-    color: #34170D;
+    color: #6b4f3a;
+}
+
+.light .logo-for-light {
+    display: block;
+}
+
+.light .logo-for-dark {
+    display: none;
 }
 
 .light .filmstrip {
     background-color: #EBB83F;
-    border-bottom: 4px solid #34170D;
+    border-bottom: 4px solid #6b4f3a;
 }
 
 .light .button {
-    background-color: #34170D;
+    background-color: #6b4f3a;
     color: #F9F2DA;
-    border: 2px solid #34170D;
+    border: 2px solid #6b4f3a;
 }
 
 .light .button:hover {
     background-color: #EBB83F;
-    color: #34170D;
+    color: #6b4f3a;
     border: 2px solid #EBB83F;
 }
 
 .light .button-outline {
     background-color: #F9F2DA;
-    color: #34170D;
-    border: 2px solid #34170D;
+    color: #6b4f3a;
+    border: 2px solid #6b4f3a;
 }
 
 .light .button-outline:hover {
     background-color: #EBB83F;
-    color: #34170D;
+    color: #6b4f3a;
     border: 2px solid #EBB83F;
 }
 
+.light .back-link {
+    background-color: transparent;
+    border: none;
+    color: #6b4f3a;
+}
+
+.light .back-link:hover {
+    background-color: transparent;
+    color: #6b4f3a;
+    text-decoration: underline;
+}
+
+.light .carousel-button {
+    background-color: transparent;
+    border: none;
+    color: #6b4f3a;
+}
+
+.light .carousel-button:hover {
+    color: #EBB83F;
+}
+
 .light .split-left {
-    background-color: #34170D;
+    background-color: #6b4f3a;
     color: #F9F2DA;
 }
 
 .light .split-right {
     background-color: #F9F2DA;
-    color: #34170D;
+    color: #6b4f3a;
 }
 
 .light .split-left .button {
     background-color: #F9F2DA;
-    color: #34170D;
+    color: #6b4f3a;
     border: 2px solid #F9F2DA;
 }
 
 .light .split-left .button:hover {
     background-color: #EBB83F;
-    color: #34170D;
+    color: #6b4f3a;
     border: 2px solid #EBB83F;
 }
 
 .light .field {
-    background-color: #34170D;
+    background-color: #6b4f3a;
     color: #F9F2DA;
     border: 2px solid #F9F2DA;
 }
 
 .light .canister {
-    background-color: #34170D;
+    background-color: #6b4f3a;
     color: #F9F2DA;
 }
 
@@ -661,15 +787,36 @@ dd {
     border: 2px solid #C0392B;
 }
 
+.light .split-left .error {
+    color: #FF6B57;
+    border: 2px solid #FF6B57;
+}
+
+.light .film-card h3 a {
+    color: #6b4f3a;
+}
+
+.light .film-card h3 a:hover {
+    background-color: transparent;
+    color: #6b4f3a;
+    text-decoration: underline;
+}
+
+.light .filter-group legend {
+    color: #6b4f3a;
+}
+
 .light dt {
-    color: #34170D;
+    color: #6b4f3a;
 }
 
 
-/* ==========================================================
-   RESPONSIVE - small screens (media query from Lesson 7)
-   ========================================================== */
-@media (max-width: 800px) {
+/* 13. HIDDEN Display*/
+.hidden {
+    display: none;
+}
+
+@media (max-width: 820px) {
     .split {
         flex-direction: column;
     }
@@ -682,6 +829,10 @@ dd {
     .split-right {
         width: 100%;
         min-height: 0;
+    }
+
+    .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -703,8 +854,8 @@ dd {
         padding: 24px;
     }
 
-    .film-card {
-        width: 100%;
+    .card-grid {
+        grid-template-columns: 1fr;
     }
 
     .package-img {
