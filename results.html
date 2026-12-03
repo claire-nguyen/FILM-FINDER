@@ -30,19 +30,45 @@
     <div class="filmstrip" aria-hidden="true"></div>
 
     <main class="container">
+        <a id="back-link" class="back-link" href="index.html"> ↩ Back to Homepage</a>
+
         <div id="loader-slot"></div>
         <p id="message" role="status"></p>
 
-        <!-- VIEW 1: list of search results (each card has a featured image) -->
         <section id="list-view" class="hidden">
             <div class="panel result-bar">
                 <p id="result-title" class="bar-title"></p>
                 <p id="result-count" class="bar-count"></p>
             </div>
+
+            <div class="filter-area">
+                <button id="filter-toggle" class="button button-outline button-small" type="button">Filter</button>
+
+                <form id="filter-form" class="filter-panel hidden">
+                    <fieldset class="filter-group">
+                        <legend>Availability</legend>
+                        <label class="check"><input type="checkbox" name="avail" value="available"> Available</label>
+                        <label class="check"><input type="checkbox" name="avail" value="discontinued"> Discontinued</label>
+                    </fieldset>
+
+                    <fieldset class="filter-group">
+                        <legend>Film type</legend>
+                        <label class="check"><input type="checkbox" name="ftype" value="bw"> B&amp;W</label>
+                        <label class="check"><input type="checkbox" name="ftype" value="colour"> Colour (C-41)</label>
+                        <label class="check"><input type="checkbox" name="ftype" value="e6"> E-6</label>
+                        <label class="check"><input type="checkbox" name="ftype" value="ecn2"> ECN-2</label>
+                    </fieldset>
+
+                    <div class="filter-actions">
+                        <button class="button button-small" type="submit">Apply</button>
+                        <button id="filter-clear" class="button button-outline button-small" type="button">Clear</button>
+                    </div>
+                </form>
+            </div>
+
             <div id="film-list" class="card-grid"></div>
         </section>
 
-        <!-- VIEW 2: one film, with a big featured image -->
         <article id="detail" class="hidden">
             <p id="pick-note" class="panel hidden"></p>
 
@@ -50,21 +76,23 @@
                 <div id="image-box" class="feature-image"></div>
 
                 <div class="feature-text">
-                    <button id="back-button" class="button button-outline button-small" type="button" aria-label="Back">&lt;</button>
                     <h1 id="film-title"></h1>
                     <dl id="info-list"></dl>
                 </div>
             </section>
 
             <section class="panel">
-                <h2>SAMPLE PHOTOS</h2>
+                <div class="gallery-header">
+                    <h2>SAMPLE PHOTOS</h2>
+                    <a class="button button-outline button-small" href="https://www.lomography.com/photos" target="_blank" rel="noopener">Look up on Lomography</a>
+                </div>
                 <p id="gallery-note">Searching for sample photos...</p>
                 <div id="carousel" class="carousel hidden">
-                    <button id="prev-button" class="button button-outline button-small" type="button" aria-label="Previous photo">&lt;</button>
+                    <button id="prev-button" class="carousel-button" type="button" aria-label="Previous photo">&lt;</button>
                     <div class="slide-window">
                         <div id="slide-track" class="slide-track"></div>
                     </div>
-                    <button id="next-button" class="button button-outline button-small" type="button" aria-label="Next photo">&gt;</button>
+                    <button id="next-button" class="carousel-button" type="button" aria-label="Next photo">&gt;</button>
                 </div>
                 <p id="slide-count" class="slide-count"></p>
             </section>
@@ -81,6 +109,7 @@
     <footer class="container site-footer">
         <p>
             Film data: <a href="https://thebigfilmdatabase.merinorus.com/" target="_blank" rel="noopener">The Big Film Database</a> (CC BY-SA 4.0).
+            Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> and
             Film box and sample photos belong to their respective owners.
         </p>
     </footer>
