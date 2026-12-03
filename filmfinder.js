@@ -1068,7 +1068,7 @@ function initResultsPage() {
         availability.replaceChildren(makeStatusBadge(film));
 
         detailView.classList.remove("hidden");
-        loadPhotos(film);
+        loadPhotos(film);          // photos load in the background
     }
 
     async function showDetailPage() {
